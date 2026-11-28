@@ -1,3 +1,10 @@
+## [6.4.1](https://github.com/jayree/sfdx-plugin-manifest/compare/6.4.0...6.4.1) (2026-11-28)
+
+
+### Bug Fixes
+
+* **deps:** bump github/codeql-action from 4.39.3 to 4.39.5 ([#2586](https://github.com/jayree/sfdx-plugin-manifest/issues/2586)) ([95df4c0](https://github.com/jayree/sfdx-plugin-manifest/commit/95df4c0827cd3e1fbe5a89c0d2ba999114626b59))
+
 ## [6.4.0](https://github.com/jayree/sfdx-plugin-manifest/compare/6.3.6...6.4.0) (2026-11-27)
 
 
