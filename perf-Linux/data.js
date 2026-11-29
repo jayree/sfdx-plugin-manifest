@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795987041020,
+  "lastUpdate": 1795987221141,
   "repoUrl": "https://github.com/jayree/sfdx-plugin-manifest",
   "entries": {
     "Benchmark": [
@@ -72551,6 +72551,50 @@ window.BENCHMARK_DATA = {
           {
             "name": "eda-GitRepo-linux",
             "value": 186,
+            "unit": "ms"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "49699333+dependabot[bot]@users.noreply.github.com",
+            "name": "dependabot[bot]",
+            "username": "dependabot[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "44b7d299b645ed2ffff063bcc42a2ffbd1ff3704",
+          "message": "chore(deps-dev): bump eslint from 10.15.0 to 10.16.0\n\nBumps [eslint](https://github.com/eslint/eslint) from 10.15.0 to 10.16.0.\n- [Release notes](https://github.com/eslint/eslint/releases)\n- [Commits](https://github.com/eslint/eslint/compare/v10.15.0...v10.16.0)\n\n---\nupdated-dependencies:\n- dependency-name: eslint\n  dependency-version: 10.16.0\n  dependency-type: direct:development\n  update-type: version-update:semver-minor\n...\n\nSigned-off-by: dependabot[bot] <support@github.com>",
+          "timestamp": "2026-11-29T21:16:27Z",
+          "tree_id": "129fb6b66d57fcdbc0f5cc2006621d1b75524c64",
+          "url": "https://github.com/jayree/sfdx-plugin-manifest/commit/44b7d299b645ed2ffff063bcc42a2ffbd1ff3704"
+        },
+        "date": 1795987213401,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "eda-ComponentSetExtra-linux",
+            "value": 1103,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-GitDiffResolver-linux",
+            "value": 578,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-VirtualTreeContainerExtra-linux",
+            "value": 123,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-GitRepo-linux",
+            "value": 157,
             "unit": "ms"
           }
         ]
