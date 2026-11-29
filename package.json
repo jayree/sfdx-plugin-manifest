@@ -21,7 +21,7 @@
     "isomorphic-git": "1.44.19"
   },
   "devDependencies": {
-    "@commitlint/cli": "^21.2.4",
+    "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
     "@oclif/plugin-command-snapshot": "^6.0.13",
     "@salesforce/cli-plugins-testkit": "^5.3.95",
