@@ -1,3 +1,20 @@
+## [6.4.5](https://github.com/jayree/sfdx-plugin-manifest/compare/6.4.4...6.4.5) (2026-12-10)
+
+
+### Bug Fixes
+
+* **deps:** bump cross-spawn from 7.0.6 to 7.1.2 ([#2592](https://github.com/jayree/sfdx-plugin-manifest/issues/2592)) ([64dbdad](https://github.com/jayree/sfdx-plugin-manifest/commit/64dbdad0e4a1d7d86ab6511c6c3aef3cb1a590f9))
+  *   run batch files by their resolved path on Windows ([fe027b8](https://github.com/moxystudio/node-cross-spawn/commit/fe027b8a594c1260c45b1d1d3e5c543f2d9e8c57)), closes [#203](https://redirect.github.com/moxystudio/node-cross-spawn/issues/203)
+  *   always quote commands run through cmd.exe ([d0ead35](https://github.com/moxystudio/node-cross-spawn/commit/d0ead352a7380492cbb0f6548fa86f19448323c9))
+  *   **Batch files found in `PATH` see their own directory again** ([#203](https://redirect.github.com/moxystudio/node-cross-spawn/issues/203), [#204](https://redirect.github.com/moxystudio/node-cross-spawn/issues/204)). Since 7.1.0, a batch file run by its name, e.g. `gradle`, got the current directory in `%~dp0` on Windows, which broke batch files that use it to find their own files, such as Gradle's (`Unable to access jarfile`). Batch files are now run by the path they resolved to.
+  *   **Command injection when spawning batch files** (GHSA-ghv9-86vm-4v8m, high). Arguments passed to batch files outside `node_modules/.bin`, such as `npm.cmd` or globally installed package shims, could break out of their quotes and run arbitrary commands. `%VAR%` and `!VAR!` could also be expanded in some environments.
+  *   **Argument injection via backslashes before a double quote** (GHSA-m6qr-m48x-3xhh, medium). Since 7.0.4, arguments with two or more backslashes before a double quote, or at their end, could split into extra arguments or swallow the following ones.
+  *   **Line breaks now throw a `TypeError`.** `cmd.exe` can't escape them, so arguments with line breaks used to be silently cut short. Both `spawn()` and `spawn.sync()` now throw synchronously instead.
+  *   **Inner double quotes are escaped as `""` for batch files.** Programs called by batch files that don't follow the Microsoft C runtime conventions, such as those written in Go or that use `CommandLineToArgvW`, may now split arguments containing double quotes differently.
+  *   **`cmd.exe` runs with `/e:on /v:off`.** This also applies to the batch file itself, e.g. one relying on delayed expansion being enabled in the registry.
+  *   **Batch files that read an argument unquoted with `%~1` remain unsafe**, as they always were. Please quote it, e.g. `"%~1"`, or forward the arguments with `%*`.
+  *   Close the file descriptor when reading a shebang fails ([#187](https://redirect.github.com/moxystudio/node-cross-spawn/issues/187)). Thanks to [`@​xiehuanyi`](https://github.com/xiehuanyi).
+
 ## [6.4.4](https://github.com/jayree/sfdx-plugin-manifest/compare/6.4.3...6.4.4) (2026-12-10)
 
 
