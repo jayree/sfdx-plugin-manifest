@@ -1,3 +1,22 @@
+## [6.5.0](https://github.com/jayree/sfdx-plugin-manifest/compare/6.4.7...6.5.0) (2026-12-10)
+
+
+### Bug Fixes
+
+* **deps:** bump @salesforce/source-deploy-retrieve ([#2609](https://github.com/jayree/sfdx-plugin-manifest/issues/2609)) ([315b4a6](https://github.com/jayree/sfdx-plugin-manifest/commit/315b4a61e9773f3b0ff3705d2c9fae52208abfe6))
+  * **W-24908697:** support enrichment metadata (resolve and convert) ([#1883](https://github.com/forcedotcom/source-deploy-retrieve/issues/1883)) ([a181b28](https://github.com/forcedotcom/source-deploy-retrieve/commit/a181b28a0b703f5a894380efadb4e4d2e1955684)), closes [#1875](https://github.com/forcedotcom/source-deploy-retrieve/issues/1875) [#1882](https://github.com/forcedotcom/source-deploy-retrieve/issues/1882)
+  * d360 ([bb5afb7](https://github.com/forcedotcom/source-deploy-retrieve/commit/bb5afb78303565ea4cb11552f5dd7c90c54d5a89))
+  * add AppContainer metadata type ([#1885](https://github.com/forcedotcom/source-deploy-retrieve/issues/1885)) ([98860b5](https://github.com/forcedotcom/source-deploy-retrieve/commit/98860b51f739b0f9945baf5a5df8e314c4210aff))
+  * **deps:** bump minimatch from 11.0.6 to 11.0.8 ([#1876](https://github.com/forcedotcom/source-deploy-retrieve/issues/1876)) ([f4a2db3](https://github.com/forcedotcom/source-deploy-retrieve/commit/f4a2db3ad4793a482e0ea7de5d877e8c0b8642e7))
+  * **deps:** bump cross-spawn from 7.0.6 to 7.1.2 ([#1879](https://github.com/forcedotcom/source-deploy-retrieve/issues/1879)) ([20a4d13](https://github.com/forcedotcom/source-deploy-retrieve/commit/20a4d13a7f1283163d98a7b0be05676ad7af3278))
+  * keep .python-version and .gitignore in compute app uploads ([#1884](https://github.com/forcedotcom/source-deploy-retrieve/issues/1884)) ([2fc4f0c](https://github.com/forcedotcom/source-deploy-retrieve/commit/2fc4f0c978edfd48d253e7ff085b3b04c5878080))
+  * **deps:** bump websocket-driver from 0.7.5 to 0.8.3 ([#1878](https://github.com/forcedotcom/source-deploy-retrieve/issues/1878)) ([a39f219](https://github.com/forcedotcom/source-deploy-retrieve/commit/a39f2197dfcd5403ac46fd5870b683feb988cb65))
+  * dedupe profile merge entries in linear time and skip merging single-piece profiles ([#1867](https://github.com/forcedotcom/source-deploy-retrieve/issues/1867)) ([a9bb678](https://github.com/forcedotcom/source-deploy-retrieve/commit/a9bb6786ab63d279a289c773104dfd5fcf3cb28a))
+  * **deps:** bump fast-xml-parser from 5.12.0 to 5.12.1 ([#1877](https://github.com/forcedotcom/source-deploy-retrieve/issues/1877)) ([9a937e9](https://github.com/forcedotcom/source-deploy-retrieve/commit/9a937e98573694053cadbca0d76dd4ae8366782a))
+  * stop redeploying GlobalValueSets returned with a __gvs suffix ([#1888](https://github.com/forcedotcom/source-deploy-retrieve/issues/1888)) ([1f7fabb](https://github.com/forcedotcom/source-deploy-retrieve/commit/1f7fabbcc16e3da263ff9f03e9789ae40248dd9d)), closes [forcedotcom/cli#2870](https://github.com/forcedotcom/cli/issues/2870)
+  * **deps:** bump minimatch from 11.0.8 to 11.0.10 ([#1887](https://github.com/forcedotcom/source-deploy-retrieve/issues/1887)) ([4d619ab](https://github.com/forcedotcom/source-deploy-retrieve/commit/4d619ab464b867ce6a7cee273377df6c973c7872))
+  * **resolve:** read each directory once per resolve ([#1886](https://github.com/forcedotcom/source-deploy-retrieve/issues/1886)) ([589313f](https://github.com/forcedotcom/source-deploy-retrieve/commit/589313fa9495ea3761f896170effdd8f282cd04c))
+
 ## [6.4.7](https://github.com/jayree/sfdx-plugin-manifest/compare/6.4.6...6.4.7) (2026-12-10)
 
 
