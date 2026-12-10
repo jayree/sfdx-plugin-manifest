@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796862078855,
+  "lastUpdate": 1796863588112,
   "repoUrl": "https://github.com/jayree/sfdx-plugin-manifest",
   "entries": {
     "Benchmark": [
@@ -73211,6 +73211,50 @@ window.BENCHMARK_DATA = {
           {
             "name": "eda-GitRepo-linux",
             "value": 224,
+            "unit": "ms"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "49699333+dependabot[bot]@users.noreply.github.com",
+            "name": "dependabot[bot]",
+            "username": "dependabot[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "c596562a8553eb47693548d74d80725bcfccd07a",
+          "message": "fix(deps): bump websocket-driver from 0.7.5 to 0.8.3\n\nBumps [websocket-driver](https://github.com/faye/websocket-driver-node) from 0.7.5 to 0.8.3.\n- [Changelog](https://github.com/faye/websocket-driver-node/blob/main/CHANGELOG.md)\n- [Commits](https://github.com/faye/websocket-driver-node/compare/0.7.5...0.8.3)\n\n---\nupdated-dependencies:\n- dependency-name: websocket-driver\n  dependency-version: 0.8.3\n  dependency-type: indirect\n...\n\nSigned-off-by: dependabot[bot] <support@github.com>",
+          "timestamp": "2026-12-10T00:45:20Z",
+          "tree_id": "1b8dcf710195e7cb5efc6372f380e74c5e7a60ea",
+          "url": "https://github.com/jayree/sfdx-plugin-manifest/commit/c596562a8553eb47693548d74d80725bcfccd07a"
+        },
+        "date": 1796863580311,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "eda-ComponentSetExtra-linux",
+            "value": 1393,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-GitDiffResolver-linux",
+            "value": 766,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-VirtualTreeContainerExtra-linux",
+            "value": 142,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-GitRepo-linux",
+            "value": 176,
             "unit": "ms"
           }
         ]
