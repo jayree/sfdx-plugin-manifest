@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796861184145,
+  "lastUpdate": 1796861762737,
   "repoUrl": "https://github.com/jayree/sfdx-plugin-manifest",
   "entries": {
     "Benchmark": [
@@ -73079,6 +73079,50 @@ window.BENCHMARK_DATA = {
           {
             "name": "eda-GitRepo-linux",
             "value": 287,
+            "unit": "ms"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "49699333+dependabot[bot]@users.noreply.github.com",
+            "name": "dependabot[bot]",
+            "username": "dependabot[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "f17e26cd56257340ce3ac39da3956f01db3109dc",
+          "message": "fix(deps): bump ws from 8.21.3 to 8.23.2\n\nBumps [ws](https://github.com/websockets/ws) from 8.21.3 to 8.23.2.\n- [Release notes](https://github.com/websockets/ws/releases)\n- [Commits](https://github.com/websockets/ws/compare/8.21.3...8.23.2)\n\n---\nupdated-dependencies:\n- dependency-name: ws\n  dependency-version: 8.23.2\n  dependency-type: indirect\n...\n\nSigned-off-by: dependabot[bot] <support@github.com>",
+          "timestamp": "2026-12-10T00:14:57Z",
+          "tree_id": "e973bc8d5b20e73ae7a5c0da47c72b8176d43167",
+          "url": "https://github.com/jayree/sfdx-plugin-manifest/commit/f17e26cd56257340ce3ac39da3956f01db3109dc"
+        },
+        "date": 1796861754452,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "eda-ComponentSetExtra-linux",
+            "value": 1411,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-GitDiffResolver-linux",
+            "value": 782,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-VirtualTreeContainerExtra-linux",
+            "value": 148,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-GitRepo-linux",
+            "value": 181,
             "unit": "ms"
           }
         ]
