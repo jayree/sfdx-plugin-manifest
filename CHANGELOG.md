@@ -1,3 +1,11 @@
+## [6.5.2](https://github.com/jayree/sfdx-plugin-manifest/compare/6.5.1...6.5.2) (2026-12-10)
+
+
+### Bug Fixes
+
+* **deps:** bump @salesforce/source-tracking from 8.1.16 to 8.1.17 ([#2602](https://github.com/jayree/sfdx-plugin-manifest/issues/2602)) ([d851854](https://github.com/jayree/sfdx-plugin-manifest/commit/d8518542a6684317a1f2d02ff541d191486b186c))
+  * regen yarn.lock @W-25133437@ ([#922](https://github.com/forcedotcom/source-tracking/issues/922)) ([bf51cf3](https://github.com/forcedotcom/source-tracking/commit/bf51cf306a9d1dc544458743690c134e61ca929a))
+
 ## [6.5.1](https://github.com/jayree/sfdx-plugin-manifest/compare/6.5.0...6.5.1) (2026-12-10)
 
 
