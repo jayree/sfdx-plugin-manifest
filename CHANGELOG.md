@@ -1,3 +1,15 @@
+## [6.4.7](https://github.com/jayree/sfdx-plugin-manifest/compare/6.4.6...6.4.7) (2026-12-10)
+
+
+### Bug Fixes
+
+* **deps:** bump @salesforce/sf-plugins-core from 13.0.9 to 13.0.14 ([#2601](https://github.com/jayree/sfdx-plugin-manifest/issues/2601)) ([fbf06e6](https://github.com/jayree/sfdx-plugin-manifest/commit/fbf06e6f6d7d31dc252a90af66d338048b43f5d6))
+  * enforce min/max bounds of 0 in duration flag ([c3156e4](https://github.com/salesforcecli/sf-plugins-core/commit/c3156e46f3355d833963334e0375390ee44fd50b))
+  * **deps:** bump js-yaml from 3.14.1 to 3.15.2 ([8813596](https://github.com/salesforcecli/sf-plugins-core/commit/8813596d764ed56f164976b6cb63c2f48e35aa28))
+  * **deps:** bump brace-expansion from 1.1.11 to 1.1.22 ([0b53bb6](https://github.com/salesforcecli/sf-plugins-core/commit/0b53bb6297e9ca10a03eb1f4ca8c96c2fb0c651a))
+  * **deps:** bump ws from 8.21.0 to 8.23.1 ([a3a66e9](https://github.com/salesforcecli/sf-plugins-core/commit/a3a66e96d9fb3032953ff411ae8fcd033f0a9395))
+  * **deps:** bump cross-spawn from 7.0.6 to 7.1.2 ([bb678b4](https://github.com/salesforcecli/sf-plugins-core/commit/bb678b4ce8e86a2b49c615f87a2f0bc461bcb7c0))
+
 ## [6.4.6](https://github.com/jayree/sfdx-plugin-manifest/compare/6.4.5...6.4.6) (2026-12-10)
 
 
