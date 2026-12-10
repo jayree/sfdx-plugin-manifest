@@ -1,3 +1,18 @@
+## [6.4.3](https://github.com/jayree/sfdx-plugin-manifest/compare/6.4.2...6.4.3) (2026-12-10)
+
+
+### Bug Fixes
+
+* **deps:** bump ws from 8.21.3 to 8.23.2 ([#2611](https://github.com/jayree/sfdx-plugin-manifest/issues/2611)) ([95fe171](https://github.com/jayree/sfdx-plugin-manifest/commit/95fe171b41b6a7ea42e909e358b10cff136dda68))
+  *   Fixed a remote memory exhaustion DoS vulnerability (31df89f3). See [GHSA-rx28-c24h-x234](https://github.com/websockets/ws/security/advisories/GHSA-rx28-c24h-x234) for the details.
+  *   Fixed a remote DoS vulnerability caused by an uncaught exception (3f52e49b). See [GHSA-w7p6-25gg-jppr](https://github.com/websockets/ws/security/advisories/GHSA-w7p6-25gg-jppr) for the details.
+  *   Window bits values that do not conform to the RFC 7692 `1*DIGIT` ABNF rule are no longer accepted ([#2355](https://redirect.github.com/websockets/ws/issues/2355)).
+  *   `SharedArrayBuffer` and `ArrayBuffer` instances created in other realms are no longer masked in place ([#2358](https://redirect.github.com/websockets/ws/issues/2358)).
+  *   Errors thrown when a redirect request is created are now properly handled ([#2359](https://redirect.github.com/websockets/ws/issues/2359)).
+  *   `Sec-WebSocket-Version` header field values that do not conform to the RFC 6455 `version` ABNF grammar are no longer accepted ([#2367](https://redirect.github.com/websockets/ws/issues/2367)).
+  *   Introduced the `maxPendingAutoPongs` option (ace7248f).
+  *   Fixed a remote memory exhaustion DoS vulnerability (ace7248f).
+
 ## [6.4.2](https://github.com/jayree/sfdx-plugin-manifest/compare/6.4.1...6.4.2) (2026-12-10)
 
 
