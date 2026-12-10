@@ -1,3 +1,23 @@
+## [6.4.4](https://github.com/jayree/sfdx-plugin-manifest/compare/6.4.3...6.4.4) (2026-12-10)
+
+
+### Bug Fixes
+
+* **deps:** bump websocket-driver from 0.7.5 to 0.8.3 ([#2606](https://github.com/jayree/sfdx-plugin-manifest/issues/2606)) ([61ac575](https://github.com/jayree/sfdx-plugin-manifest/commit/61ac575f712a396d5a8a44cb5fe62acdec4e289e))
+  *   Correctly handle data written to the driver before `start()` is called, for all protocol versions
+  *   Handle messages received after calling `close()` without buffering data beyond the `maxLength` limit
+  *   Correctly enforce the `maxLength` limit when buffering draft-75/76 input
+  *   Cap the amount of data buffered by the stream reader to `maxLength`
+  *   When parsing buffered TCP input, take copies of `Buffer` objects rather than using `Buffer.slice()`, so we do not hold onto references to TCP inputs after they have been parsed and they are more rapidly garbage collected
+  *   Make buffering of fragmented frames more space-efficient
+  *   Stop buffering incoming data after a socket has failed or been closed
+  *   Add `allowDrafts` option to explicitly enable support for `draft75` and `draft76` protocols; these are now disabled by default
+  *   Forward the `maxLength` option to any registered extensions
+  *   Fix bug that allowed received `pong` frames to invoke any method from `Object.prototype`
+  *   Fix bug in `draft75` parser that could cause message corruption or crashes if the byte `0xFF` appears in a byte stream following a length prefix
+  *   Prevent a crash that could be triggered by a specially crafted value for the `Sec-WebSocket-Key1` or `Sec-WebSocket-Key2` header
+  *   Fix deprecation warnings caused by use of `url.parse()`
+
 ## [6.4.3](https://github.com/jayree/sfdx-plugin-manifest/compare/6.4.2...6.4.3) (2026-12-10)
 
 
