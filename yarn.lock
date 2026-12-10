@@ -4651,10 +4651,10 @@ escodegen@^2.1.0:
   optionalDependencies:
     source-map "~0.6.1"
 
-eslint-config-prettier@^10.1.5:
-  version "10.1.8"
-  resolved "https://registry.yarnpkg.com/eslint-config-prettier/-/eslint-config-prettier-10.1.8.tgz#15734ce4af8c2778cc32f0b01b37b0b5cd1ecb97"
-  integrity sha512-82GZUjRS0p/jganf6q1rEO25VSoHH0hKPCTrgillPjdI/3bgBhAE1QzHrHTizjpRvy6pGAvKjDJtk2pF9NDq8w==
+eslint-config-prettier@^10.1.5, eslint-config-prettier@^10.1.9:
+  version "10.2.0"
+  resolved "https://registry.yarnpkg.com/eslint-config-prettier/-/eslint-config-prettier-10.2.0.tgz#9046e797b6fdbc4e9baad94c5027b9d5bcdc1985"
+  integrity sha512-cHIX3FC55lfB6ZTW6Gim/z4/y5kXu+GMGvlU8TJ6QzZFMs3M4SPiUvTx1jp8F7lE/hPv0pXAB3J7AcBo/DINvA==
 
 eslint-config-salesforce-typescript@^6.0.2:
   version "6.0.2"
@@ -4670,14 +4670,14 @@ eslint-config-salesforce-typescript@^6.0.2:
     globals "^15.14.0"
     typescript-eslint "^8.66.0"
 
-eslint-config-salesforce-typescript@^7.0.10:
-  version "7.0.10"
-  resolved "https://registry.yarnpkg.com/eslint-config-salesforce-typescript/-/eslint-config-salesforce-typescript-7.0.10.tgz#ba3e398cff911673ccba622e4a5e215b4a9bc7b1"
-  integrity sha512-eyTe16hOS6sdHxE6LP9Y4yJv9aB77EU8VjUsnvL2AogkZWPI36/EkhQgcCjm+FuGm/ejoOEmRkSIOE0hORBsfQ==
+eslint-config-salesforce-typescript@^7.0.13:
+  version "7.0.13"
+  resolved "https://registry.yarnpkg.com/eslint-config-salesforce-typescript/-/eslint-config-salesforce-typescript-7.0.13.tgz#8c0ecef1b8917639081140115b03a3dad3e27d38"
+  integrity sha512-mR/fpheoqKNcUSCHsV/EtutBUq6E5oleJt1hsM1kXv0xehtxjz48a+vvCpUrrtdO6/ofv80wA8B8C7TQDBaiUg==
   dependencies:
     "@eslint/js" "^10.0.0"
     "@tony.ganchev/eslint-plugin-header" "^3.4.4"
-    eslint-config-prettier "^10.1.5"
+    eslint-config-prettier "^10.1.9"
     eslint-plugin-import-x "^4.18.1"
     eslint-plugin-jsdoc "^63.3.2"
     eslint-plugin-unicorn "^72.0.0"
