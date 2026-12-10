@@ -1,3 +1,16 @@
+## [6.5.1](https://github.com/jayree/sfdx-plugin-manifest/compare/6.5.0...6.5.1) (2026-12-10)
+
+
+### Bug Fixes
+
+* **deps:** bump @salesforce/core from 9.6.0 to 9.6.6 ([#2608](https://github.com/jayree/sfdx-plugin-manifest/issues/2608)) ([d872ee5](https://github.com/jayree/sfdx-plugin-manifest/commit/d872ee55ad77296934a398438431f83b88766c33))
+  * **deps:** bump cross-spawn from 7.0.6 to 7.1.2 ([cf85807](https://github.com/forcedotcom/sfdx-core/commit/cf85807d1ae168b94177f5a7155ceda0bf5db3b3))
+  * **deps:** bump brace-expansion from 1.1.11 to 1.1.22 ([ce074bb](https://github.com/forcedotcom/sfdx-core/commit/ce074bbd118b4b02295179562f2069f9be143e43))
+  * **deps:** bump jws from 3.2.2 to 3.2.3 in /examples ([b63432d](https://github.com/forcedotcom/sfdx-core/commit/b63432d53e96347d31a8025aa4e9eacd6c8a3701))
+  * **deps:** bump ajv from 8.17.1 to 8.20.0 in /examples ([5bcaf72](https://github.com/forcedotcom/sfdx-core/commit/5bcaf72352363928bf43ad04040bd87424267d6b))
+  * **deps:** bump brace-expansion from 1.1.11 to 1.1.22 in /examples ([c2e5105](https://github.com/forcedotcom/sfdx-core/commit/c2e51050e15496e6e724086f81f670e56664e159))
+  * **deps:** bump js-yaml from 3.14.1 to 3.15.2 ([4b8b82b](https://github.com/forcedotcom/sfdx-core/commit/4b8b82b40437e6218857cf766d924102161b74e1))
+
 ## [6.5.0](https://github.com/jayree/sfdx-plugin-manifest/compare/6.4.7...6.5.0) (2026-12-10)
 
 
