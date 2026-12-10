@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796871085390,
+  "lastUpdate": 1796871494950,
   "repoUrl": "https://github.com/jayree/sfdx-plugin-manifest",
   "entries": {
     "Benchmark": [
@@ -74047,6 +74047,50 @@ window.BENCHMARK_DATA = {
           {
             "name": "eda-GitRepo-linux",
             "value": 180,
+            "unit": "ms"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "49699333+dependabot[bot]@users.noreply.github.com",
+            "name": "dependabot[bot]",
+            "username": "dependabot[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "217cb339a45b5fc035744bb56674b75b0f9a4e16",
+          "message": "chore(deps-dev): bump prettier from 3.10.1 to 3.10.2\n\nBumps [prettier](https://github.com/prettier/prettier) from 3.10.1 to 3.10.2.\n- [Release notes](https://github.com/prettier/prettier/releases)\n- [Changelog](https://github.com/prettier/prettier/blob/main/CHANGELOG.md)\n- [Commits](https://github.com/prettier/prettier/compare/3.10.1...3.10.2)\n\n---\nupdated-dependencies:\n- dependency-name: prettier\n  dependency-version: 3.10.2\n  dependency-type: direct:development\n  update-type: version-update:semver-patch\n...\n\nSigned-off-by: dependabot[bot] <support@github.com>",
+          "timestamp": "2026-12-10T02:57:09Z",
+          "tree_id": "d6d1f0f117fb77df49be7b4d107b7551bc9d6c84",
+          "url": "https://github.com/jayree/sfdx-plugin-manifest/commit/217cb339a45b5fc035744bb56674b75b0f9a4e16"
+        },
+        "date": 1796871487038,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "eda-ComponentSetExtra-linux",
+            "value": 1377,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-GitDiffResolver-linux",
+            "value": 789,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-VirtualTreeContainerExtra-linux",
+            "value": 138,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-GitRepo-linux",
+            "value": 177,
             "unit": "ms"
           }
         ]
