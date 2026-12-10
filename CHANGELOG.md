@@ -1,3 +1,12 @@
+## [6.4.6](https://github.com/jayree/sfdx-plugin-manifest/compare/6.4.5...6.4.6) (2026-12-10)
+
+
+### Bug Fixes
+
+* **deps:** bump @salesforce/kit from 4.0.10 to 4.0.12 ([#2599](https://github.com/jayree/sfdx-plugin-manifest/issues/2599)) ([357b6e1](https://github.com/jayree/sfdx-plugin-manifest/commit/357b6e17eb5208dcc4f951085b2c2780e1ec07c0))
+  * **deps:** bump cross-spawn from 7.0.6 to 7.1.2 ([80899d3](https://github.com/forcedotcom/kit/commit/80899d38a7c91f190a27b36d744620a0a7f74256))
+  * **deps:** bump semver from 5.7.1 to 5.7.3 ([c3afa1b](https://github.com/forcedotcom/kit/commit/c3afa1bfd42e198319b55a1197f669ff987b66ba))
+
 ## [6.4.5](https://github.com/jayree/sfdx-plugin-manifest/compare/6.4.4...6.4.5) (2026-12-10)
 
 
