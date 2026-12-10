@@ -1,3 +1,15 @@
+## [6.4.2](https://github.com/jayree/sfdx-plugin-manifest/compare/6.4.1...6.4.2) (2026-12-10)
+
+
+### Bug Fixes
+
+* **deps:** bump @oclif/core from 5.1.12 to 5.1.17 ([#2607](https://github.com/jayree/sfdx-plugin-manifest/issues/2607)) ([ea0be25](https://github.com/jayree/sfdx-plugin-manifest/commit/ea0be2511793fa1a5bd9232ec140178c8db9053c))
+  * **deps:** bump cross-spawn from 6.0.6 to 6.0.10 ([4b0068a](https://github.com/oclif/core/commit/4b0068af18b332480c1269b920eda117d38da5cf))
+  * **deps:** bump minimatch from 11.0.8 to 11.0.10 ([a694750](https://github.com/oclif/core/commit/a694750c5e25af33ef45fa658b13c7dfc73de1a3))
+  * **deps:** bump minimatch from 11.0.1 to 11.0.7 ([b9e66a9](https://github.com/oclif/core/commit/b9e66a9a02022fde373f650ce502a4fbcb27c650))
+  * return the real path of a plugin found without require.resolve ([caeaeaf](https://github.com/oclif/core/commit/caeaeaf51bac93a7fa602b5dae8d977b7fabad1f)), closes [#1659](https://github.com/oclif/core/issues/1659)
+  * **deps:** bump minimatch from 11.0.7 to 11.0.8 ([3de2daf](https://github.com/oclif/core/commit/3de2daf93f8b4220584dda810a701b014c46ed4e))
+
 ## [6.4.1](https://github.com/jayree/sfdx-plugin-manifest/compare/6.4.0...6.4.1) (2026-11-28)
 
 
