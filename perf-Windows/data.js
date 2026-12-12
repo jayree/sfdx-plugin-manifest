@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797031574540,
+  "lastUpdate": 1797088051983,
   "repoUrl": "https://github.com/jayree/sfdx-plugin-manifest",
   "entries": {
     "Benchmark": [
@@ -74575,6 +74575,50 @@ window.BENCHMARK_DATA = {
           {
             "name": "eda-GitRepo-win32",
             "value": 483,
+            "unit": "ms"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "jayree.git@icloud.com",
+            "name": "jayree",
+            "username": "jayree"
+          },
+          "committer": {
+            "email": "jayree.git@icloud.com",
+            "name": "jayree",
+            "username": "jayree"
+          },
+          "distinct": true,
+          "id": "4fc279b34deae1c722152369f785349cee95e83c",
+          "message": "fix(deps): backport isomorphic-git timestamp and status fixes",
+          "timestamp": "2026-12-12T16:04:51+01:00",
+          "tree_id": "57734c2086f83831e33881050d8af4ec1937498f",
+          "url": "https://github.com/jayree/sfdx-plugin-manifest/commit/4fc279b34deae1c722152369f785349cee95e83c"
+        },
+        "date": 1797088036870,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "eda-ComponentSetExtra-win32",
+            "value": 3065,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-GitDiffResolver-win32",
+            "value": 1940,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-VirtualTreeContainerExtra-win32",
+            "value": 302,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-GitRepo-win32",
+            "value": 432,
             "unit": "ms"
           }
         ]
