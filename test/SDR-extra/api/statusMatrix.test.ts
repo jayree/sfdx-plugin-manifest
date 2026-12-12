@@ -83,6 +83,38 @@ describe('statusMatrix', () => {
     assert.deepEqual(rows, [['tracked.txt', 1, 2, 2]]);
   });
 
+  it('reports normalized and intentionally staged CRLF files as unchanged', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'sfdx-plugin-manifest-status-matrix-'));
+    const normalized = 'normalized.txt';
+    const preserved = 'preserved.txt';
+    const lfContent = 'normalized\n';
+    const crlfContent = 'preserved\r\n';
+
+    try {
+      await git.init({ fs, dir });
+      await fs.writeFile(join(dir, normalized), lfContent);
+      await fs.writeFile(join(dir, preserved), crlfContent);
+      await git.add({ fs, dir, filepath: '.' });
+      await git.commit({
+        fs,
+        dir,
+        author: { name: 'Unit Test', email: 'unit@example.com' },
+        message: 'commit files with LF and CRLF',
+      });
+      await git.setConfig({ fs, dir, path: 'core.autocrlf', value: 'true' });
+      await fs.writeFile(join(dir, normalized), 'normalized\r\n');
+      await fs.utimes(join(dir, preserved), 946_684_800, 946_684_800);
+
+      const rows = await statusMatrix({ fs, dir });
+      assert.deepEqual(rows, [
+        [normalized, 1, 1, 1],
+        [preserved, 1, 1, 1],
+      ]);
+    } finally {
+      await fs.rm(dir, { recursive: true, force: true });
+    }
+  });
+
   it('omits ignored untracked files unless requested and applies the late filter', async () => {
     const dir = await mkdtemp(join(tmpdir(), 'sfdx-plugin-manifest-status-matrix-'));
     await git.init({ fs, dir });
