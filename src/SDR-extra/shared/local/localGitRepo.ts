@@ -17,9 +17,16 @@
 import util from 'node:util';
 import path from 'node:path';
 import os from 'node:os';
+import type { BigIntStats } from 'node:fs';
 import fs from 'node:fs/promises';
 import { execSync } from 'node:child_process';
-import git, { type FsClient, type StatusRow, readBlob as _readBlob, listFiles as _listFiles } from 'isomorphic-git';
+import git, {
+  type FsClient,
+  type Stat,
+  type StatusRow,
+  readBlob as _readBlob,
+  listFiles as _listFiles,
+} from 'isomorphic-git';
 import { Lifecycle, NamedPackageDir, SfError } from '@salesforce/core';
 import { RegistryAccess } from '@salesforce/source-deploy-retrieve';
 import { excludeLwcLocalOnlyTest, folderContainsPath } from '@salesforce/source-tracking/lib/shared/functions.js';
@@ -36,14 +43,45 @@ import { statusMatrix } from '../../api/statusMatrix.js';
 import { filenameMatchesToMap, getLogMessage } from './moveDetection.js';
 
 const ensureWindows = (filepath: string): string => path.win32.normalize(filepath);
+
+const splitTimestamp = (timestamp: bigint): [number, number] => {
+  const nanosecondsPerSecond = 1_000_000_000n;
+  const remainder = timestamp % nanosecondsPerSecond;
+  const nanoseconds = remainder < 0n ? remainder + nanosecondsPerSecond : remainder;
+  return [Number((timestamp - nanoseconds) / nanosecondsPerSecond), Number(nanoseconds)];
+};
+
+type GitFileStats = Stat & Pick<BigIntStats, 'isDirectory' | 'isFile' | 'isSymbolicLink'>;
+
+const toGitStats = (stats: BigIntStats): GitFileStats => {
+  // Match the index's seconds and nanoseconds without rounding through float milliseconds.
+  const [ctimeSeconds, ctimeNanoseconds] = splitTimestamp(stats.ctimeNs);
+  const [mtimeSeconds, mtimeNanoseconds] = splitTimestamp(stats.mtimeNs);
+  return {
+    ctimeSeconds,
+    ctimeNanoseconds,
+    mtimeSeconds,
+    mtimeNanoseconds,
+    dev: Number(BigInt.asUintN(32, stats.dev)),
+    ino: Number(BigInt.asUintN(32, stats.ino)),
+    mode: Number(stats.mode),
+    uid: Number(stats.uid),
+    gid: Number(stats.gid),
+    size: Number(stats.size),
+    isDirectory: (): boolean => stats.isDirectory(),
+    isFile: (): boolean => stats.isFile(),
+    isSymbolicLink: (): boolean => stats.isSymbolicLink(),
+  };
+};
+
 const createSymlinkAwareFs = (projectPath: string, packageDirs: string[]): FsClient => {
   const resolvedProjectPath = path.resolve(projectPath);
 
   return {
     ...fs,
-    lstat: async (filepath: string): Promise<Awaited<ReturnType<typeof fs.lstat>>> => {
-      const lstats = await fs.lstat(filepath);
-      if (!lstats.isSymbolicLink()) return lstats;
+    lstat: async (filepath: string): Promise<GitFileStats> => {
+      const lstats = await fs.lstat(filepath, { bigint: true });
+      if (!lstats.isSymbolicLink()) return toGitStats(lstats);
 
       const relativePath = path.relative(resolvedProjectPath, path.resolve(filepath));
       const packageRelativePath = IS_WINDOWS ? ensurePosix(relativePath) : relativePath;
@@ -52,15 +90,15 @@ const createSymlinkAwareFs = (projectPath: string, packageDirs: string[]): FsCli
           (packageDir) => packageDir === packageRelativePath || packageDir.startsWith(`${packageRelativePath}/`),
         )
       ) {
-        return lstats;
+        return toGitStats(lstats);
       }
 
       try {
-        const stats = await fs.stat(filepath);
-        return stats.isDirectory() ? stats : lstats;
+        const stats = await fs.stat(filepath, { bigint: true });
+        return toGitStats(stats.isDirectory() ? stats : lstats);
       } catch (error) {
         if (error instanceof Error && 'code' in error && (error.code === 'ENOENT' || error.code === 'ELOOP')) {
-          return lstats;
+          return toGitStats(lstats);
         }
         throw error;
       }

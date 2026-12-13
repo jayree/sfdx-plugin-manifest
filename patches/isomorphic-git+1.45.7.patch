@@ -1,0 +1,778 @@
+diff --git a/node_modules/isomorphic-git/index.cjs b/node_modules/isomorphic-git/index.cjs
+index 661f079..aaddad1 100644
+--- a/node_modules/isomorphic-git/index.cjs
++++ b/node_modules/isomorphic-git/index.cjs
+@@ -10,6 +10,7 @@ var cleanGitRef = _interopDefault(require('clean-git-ref'));
+ var crc32 = _interopDefault(require('crc-32'));
+ var pako = _interopDefault(require('pako'));
+ var pify = _interopDefault(require('pify'));
++var fs = _interopDefault(require('fs'));
+ var ignore = _interopDefault(require('ignore'));
+ var diff3Merge = _interopDefault(require('diff3'));
+
+@@ -1143,16 +1144,22 @@ async function isIndexStale(fs, filepath, cache) {
+
+   const currStats = await fs.lstat(filepath);
+   if (currStats === null) return false
+-  if (compareStats(savedStats, currStats)) return true
+-  // compareStats only looks at whole seconds, but the index is often rewritten
+-  // in the same second with the same size (an entry got a new oid). Both stats
+-  // come from the same fs, so compare the full timestamps too.
+-  const saved = normalizeStats(savedStats);
+-  const curr = normalizeStats(currStats);
+-  return (
+-    saved.mtimeNanoseconds !== curr.mtimeNanoseconds ||
+-    saved.ctimeNanoseconds !== curr.ctimeNanoseconds
+-  )
++  return compareStats(savedStats, currStats)
++}
++
++// A file as new as the index may have changed without advancing its timestamp.
++function racyTimestampCheck(indexStat) {
++  let indexTimes;
++  return entry => {
++    if (!indexStat) return false
++    if (!indexTimes) indexTimes = normalizeStats(indexStat);
++    const { mtimeSeconds, mtimeNanoseconds } = indexTimes;
++    return (
++      entry.mtimeSeconds > mtimeSeconds ||
++      (entry.mtimeSeconds === mtimeSeconds &&
++        entry.mtimeNanoseconds >= mtimeNanoseconds)
++    )
++  }
+ }
+
+ class GitIndexManager {
+@@ -1164,7 +1171,7 @@ class GitIndexManager {
+    * @param {string} opts.gitdir - The path to the `.git` directory.
+    * @param {object} opts.cache - A shared cache object for storing index data.
+    * @param {boolean} [opts.allowUnmerged=true] - Whether to allow unmerged paths in the index.
+-   * @param {function(GitIndex): any} closure - A function to execute with the Git index.
++   * @param {function(GitIndex, function(Stat): boolean): any} closure - Receives the index and a check for racily clean timestamps.
+    * @returns {Promise<any>} The result of the closure function.
+    * @throws {UnmergedPathsError} If unmerged paths exist and `allowUnmerged` is `false`.
+    */
+@@ -1192,7 +1199,10 @@ class GitIndexManager {
+         throw new UnmergedPathsError(unmergedPaths)
+
+       try {
+-        result = await closure(index);
++        result = await closure(
++          index,
++          racyTimestampCheck(theIndexCache.stats.get(filepath))
++        );
+       } catch (err) {
+         // A failed closure may already have mutated the in-memory index. Drop
+         // it so the next acquire reloads the unchanged index from disk, rather
+@@ -5472,14 +5482,14 @@ class GitWalkerFs {
+       // See if we can use the SHA1 hash in the index.
+       await GitIndexManager.acquire(
+         { fs, gitdir, cache },
+-        async function (index) {
++        async function (index, isRacyTimestamp) {
+           const stage = index.entriesMap.get(entry._fullpath);
+           const { stats, filemode, changed } = await self._checkStats(
+             entry,
+             stage
+           );
+           const stale = entry._stage !== undefined && entry._stage !== stage;
+-          if (changed || stale) {
++          if (changed || stale || isRacyTimestamp(stage)) {
+             // `content` cannot take the index lock while it is held here
+             if (!stale) entry._stage = stage || null;
+             const content = await entry.content();
+@@ -5556,7 +5566,10 @@ class GitWalkerFs {
+     if (!this.indexPromise) {
+       this.indexPromise = GitIndexManager.acquire(
+         { fs, gitdir, cache },
+-        index => index
++        (index, isRacyTimestamp) => ({
++          entriesMap: index.entriesMap,
++          isRacyTimestamp,
++        })
+       );
+     }
+     return this.indexPromise
+@@ -5564,11 +5577,12 @@ class GitWalkerFs {
+
+   // Check clean files against the snapshot. Returns false for any other file.
+   async _cleanOid(entry) {
+-    const stage = (await this._indexSnapshot()).entriesMap.get(entry._fullpath);
++    const { entriesMap, isRacyTimestamp } = await this._indexSnapshot();
++    const stage = entriesMap.get(entry._fullpath);
+     if (!stage) return false
+     if (entry._stage !== undefined && entry._stage !== stage) return false
+     const { changed } = await this._checkStats(entry, stage);
+-    if (changed) return false
++    if (changed || isRacyTimestamp(stage)) return false
+     // So `content` uses the same index entry as this oid
+     entry._stage = stage;
+     return stage.oid
+@@ -5924,6 +5938,44 @@ function isFunction(obj) {
+   return typeof obj === 'function'
+ }
+
++const NANOSECONDS_PER_SECOND = 1000000000n;
++const STATS_HAS_DATE_GETTERS = 'mtime' in fs.Stats.prototype;
++
++function withPreciseTimestamps(lstat, boundLstat) {
++  // Custom adapters retain their existing stat API and precision.
++  if (lstat !== fs.lstat && lstat !== fs.promises.lstat) return boundLstat
++
++  return async filename => {
++    const exact = await fs.promises.lstat(filename, { bigint: true });
++    const stats = Object.create(fs.Stats.prototype);
++    for (const [key, value] of Object.entries(exact)) {
++      if (
++        typeof value === 'bigint' &&
++        !key.endsWith('Ns') &&
++        !key.endsWith('Ms')
++      ) {
++        stats[key] = Number(value);
++      }
++    }
++    for (const key of ['atime', 'mtime', 'ctime', 'birthtime']) {
++      const timestamp = exact[`${key}Ns`];
++      const remainder = timestamp % NANOSECONDS_PER_SECOND;
++      const nanoseconds =
++        remainder < 0n ? remainder + NANOSECONDS_PER_SECOND : remainder;
++      const seconds = Number((timestamp - nanoseconds) / NANOSECONDS_PER_SECOND);
++      const milliseconds = seconds * 1000 + Number(nanoseconds) / 1000000;
++      stats[`${key}Ms`] = milliseconds;
++      if (!STATS_HAS_DATE_GETTERS)
++        stats[key] = new Date(Math.round(milliseconds));
++      if (key === 'mtime' || key === 'ctime') {
++        stats[`${key}Seconds`] = seconds;
++        stats[`${key}Nanoseconds`] = Number(nanoseconds);
++      }
++    }
++    return stats
++  }
++}
++
+ // React Native file systems on iOS report a missing file with codes like
+ // ENSCOCOAERRORDOMAIN260 instead of ENOENT.
+ function isNotFoundError(err) {
+@@ -5972,6 +6024,8 @@ function bindFs(target, fs) {
+     }
+   }
+
++  target._lstat = withPreciseTimestamps(fs.lstat, target._lstat);
++
+   // Handle the special cases of `rm` and `cp`
+   if (isPromiseFs(fs)) {
+     if (fs.cp) target._cp = fs.cp.bind(fs);
+@@ -17844,14 +17898,12 @@ async function status({
+       tree: headTree,
+       path: filepath,
+     });
+-    const indexEntry = await GitIndexManager.acquire(
++    const { indexEntry, isRacyTimestamp } = await GitIndexManager.acquire(
+       { fs, gitdir: updatedGitdir, cache },
+-      async function (index) {
+-        for (const entry of index) {
+-          if (entry.path === filepath) return entry
+-        }
+-        return null
+-      }
++      (index, isRacyTimestamp) => ({
++        indexEntry: index.entriesMap.get(filepath) || null,
++        isRacyTimestamp,
++      })
+     );
+     // .gitignore governs untracked files. A file in HEAD or in the index is
+     // tracked, so canonical git keeps reporting its real state, and
+@@ -17883,24 +17935,32 @@ async function status({
+       (H || I || (await hasExactCasePath({ fs, dir, filepath })));
+
+     const getWorkdirOid = async () => {
+-      if (I && !compareStats(indexEntry, stats)) {
++      const statsMatch = I && !compareStats(indexEntry, stats);
++      if (statsMatch && !isRacyTimestamp(indexEntry)) {
+         return indexEntry.oid
+       } else {
+-        // Read through the same core.autocrlf normalisation GitWalkerFs uses,
+-        // so the working copy hashes to the blob that was stored. Without it a
+-        // CRLF checkout of an LF blob reads as modified.
+-        const config = await GitConfigManager.get({ fs, gitdir: updatedGitdir });
+-        const autocrlf = await config.get('core.autocrlf');
+-        const object = await fs.read(join(dir, filepath), {
+-          autocrlf,
+-          hasCrlfInIndex: () =>
+-            hasCrlfInIndex({
+-              fs,
+-              cache,
+-              gitdir: updatedGitdir,
+-              entry: indexEntry,
+-            }),
+-        });
++        const workdirPath = join(dir, filepath);
++        let object;
++        if (stats.isSymbolicLink()) {
++          object = await fs.readlink(workdirPath);
++        } else {
++          // Normalize regular file contents the same way as GitWalkerFs.
++          const config = await GitConfigManager.get({
++            fs,
++            gitdir: updatedGitdir,
++          });
++          const autocrlf = await config.get('core.autocrlf');
++          object = await fs.read(workdirPath, {
++            autocrlf,
++            hasCrlfInIndex: () =>
++              hasCrlfInIndex({
++                fs,
++                cache,
++                gitdir: updatedGitdir,
++                entry: indexEntry,
++              }),
++          });
++        }
+         const workdirOid = await hashObject$1({
+           gitdir: updatedGitdir,
+           type: 'blob',
+@@ -17911,6 +17971,7 @@ async function status({
+         if (
+           refresh &&
+           I &&
++          !statsMatch &&
+           !indexEntry.flags.intentToAdd &&
+           indexEntry.oid === workdirOid
+         ) {
+diff --git a/node_modules/isomorphic-git/index.js b/node_modules/isomorphic-git/index.js
+index 82e7d55..5818609 100644
+--- a/node_modules/isomorphic-git/index.js
++++ b/node_modules/isomorphic-git/index.js
+@@ -1244,16 +1244,22 @@ async function isIndexStale(fs, filepath, cache) {
+
+   const currStats = await fs.lstat(filepath);
+   if (currStats === null) return false
+-  if (compareStats(savedStats, currStats)) return true
+-  // compareStats only looks at whole seconds, but the index is often rewritten
+-  // in the same second with the same size (an entry got a new oid). Both stats
+-  // come from the same fs, so compare the full timestamps too.
+-  const saved = normalizeStats(savedStats);
+-  const curr = normalizeStats(currStats);
+-  return (
+-    saved.mtimeNanoseconds !== curr.mtimeNanoseconds ||
+-    saved.ctimeNanoseconds !== curr.ctimeNanoseconds
+-  )
++  return compareStats(savedStats, currStats)
++}
++
++// A file as new as the index may have changed without advancing its timestamp.
++function racyTimestampCheck(indexStat) {
++  let indexTimes;
++  return entry => {
++    if (!indexStat) return false
++    if (!indexTimes) indexTimes = normalizeStats(indexStat);
++    const { mtimeSeconds, mtimeNanoseconds } = indexTimes;
++    return (
++      entry.mtimeSeconds > mtimeSeconds ||
++      (entry.mtimeSeconds === mtimeSeconds &&
++        entry.mtimeNanoseconds >= mtimeNanoseconds)
++    )
++  }
+ }
+
+ class GitIndexManager {
+@@ -1265,7 +1271,7 @@ class GitIndexManager {
+    * @param {string} opts.gitdir - The path to the `.git` directory.
+    * @param {object} opts.cache - A shared cache object for storing index data.
+    * @param {boolean} [opts.allowUnmerged=true] - Whether to allow unmerged paths in the index.
+-   * @param {function(GitIndex): any} closure - A function to execute with the Git index.
++   * @param {function(GitIndex, function(Stat): boolean): any} closure - Receives the index and a check for racily clean timestamps.
+    * @returns {Promise<any>} The result of the closure function.
+    * @throws {UnmergedPathsError} If unmerged paths exist and `allowUnmerged` is `false`.
+    */
+@@ -1293,7 +1299,10 @@ class GitIndexManager {
+         throw new UnmergedPathsError(unmergedPaths)
+
+       try {
+-        result = await closure(index);
++        result = await closure(
++          index,
++          racyTimestampCheck(theIndexCache.stats.get(filepath))
++        );
+       } catch (err) {
+         // A failed closure may already have mutated the in-memory index. Drop
+         // it so the next acquire reloads the unchanged index from disk, rather
+@@ -5567,14 +5576,14 @@ class GitWalkerFs {
+       // See if we can use the SHA1 hash in the index.
+       await GitIndexManager.acquire(
+         { fs, gitdir, cache },
+-        async function (index) {
++        async function (index, isRacyTimestamp) {
+           const stage = index.entriesMap.get(entry._fullpath);
+           const { stats, filemode, changed } = await self._checkStats(
+             entry,
+             stage
+           );
+           const stale = entry._stage !== undefined && entry._stage !== stage;
+-          if (changed || stale) {
++          if (changed || stale || isRacyTimestamp(stage)) {
+             // `content` cannot take the index lock while it is held here
+             if (!stale) entry._stage = stage || null;
+             const content = await entry.content();
+@@ -5651,7 +5660,10 @@ class GitWalkerFs {
+     if (!this.indexPromise) {
+       this.indexPromise = GitIndexManager.acquire(
+         { fs, gitdir, cache },
+-        index => index
++        (index, isRacyTimestamp) => ({
++          entriesMap: index.entriesMap,
++          isRacyTimestamp,
++        })
+       );
+     }
+     return this.indexPromise
+@@ -5659,11 +5671,12 @@ class GitWalkerFs {
+
+   // Check clean files against the snapshot. Returns false for any other file.
+   async _cleanOid(entry) {
+-    const stage = (await this._indexSnapshot()).entriesMap.get(entry._fullpath);
++    const { entriesMap, isRacyTimestamp } = await this._indexSnapshot();
++    const stage = entriesMap.get(entry._fullpath);
+     if (!stage) return false
+     if (entry._stage !== undefined && entry._stage !== stage) return false
+     const { changed } = await this._checkStats(entry, stage);
+-    if (changed) return false
++    if (changed || isRacyTimestamp(stage)) return false
+     // So `content` uses the same index entry as this oid
+     entry._stage = stage;
+     return stage.oid
+@@ -6019,6 +6032,10 @@ function isFunction(obj) {
+   return typeof obj === 'function'
+ }
+
++function withPreciseTimestamps(_lstat, boundLstat) {
++  return boundLstat
++}
++
+ // React Native file systems on iOS report a missing file with codes like
+ // ENSCOCOAERRORDOMAIN260 instead of ENOENT.
+ function isNotFoundError(err) {
+@@ -6067,6 +6084,8 @@ function bindFs(target, fs) {
+     }
+   }
+
++  target._lstat = withPreciseTimestamps(fs.lstat, target._lstat);
++
+   // Handle the special cases of `rm` and `cp`
+   if (isPromiseFs(fs)) {
+     if (fs.cp) target._cp = fs.cp.bind(fs);
+@@ -17939,14 +17958,12 @@ async function status({
+       tree: headTree,
+       path: filepath,
+     });
+-    const indexEntry = await GitIndexManager.acquire(
++    const { indexEntry, isRacyTimestamp } = await GitIndexManager.acquire(
+       { fs, gitdir: updatedGitdir, cache },
+-      async function (index) {
+-        for (const entry of index) {
+-          if (entry.path === filepath) return entry
+-        }
+-        return null
+-      }
++      (index, isRacyTimestamp) => ({
++        indexEntry: index.entriesMap.get(filepath) || null,
++        isRacyTimestamp,
++      })
+     );
+     // .gitignore governs untracked files. A file in HEAD or in the index is
+     // tracked, so canonical git keeps reporting its real state, and
+@@ -17978,24 +17995,32 @@ async function status({
+       (H || I || (await hasExactCasePath({ fs, dir, filepath })));
+
+     const getWorkdirOid = async () => {
+-      if (I && !compareStats(indexEntry, stats)) {
++      const statsMatch = I && !compareStats(indexEntry, stats);
++      if (statsMatch && !isRacyTimestamp(indexEntry)) {
+         return indexEntry.oid
+       } else {
+-        // Read through the same core.autocrlf normalisation GitWalkerFs uses,
+-        // so the working copy hashes to the blob that was stored. Without it a
+-        // CRLF checkout of an LF blob reads as modified.
+-        const config = await GitConfigManager.get({ fs, gitdir: updatedGitdir });
+-        const autocrlf = await config.get('core.autocrlf');
+-        const object = await fs.read(join(dir, filepath), {
+-          autocrlf,
+-          hasCrlfInIndex: () =>
+-            hasCrlfInIndex({
+-              fs,
+-              cache,
+-              gitdir: updatedGitdir,
+-              entry: indexEntry,
+-            }),
+-        });
++        const workdirPath = join(dir, filepath);
++        let object;
++        if (stats.isSymbolicLink()) {
++          object = await fs.readlink(workdirPath);
++        } else {
++          // Normalize regular file contents the same way as GitWalkerFs.
++          const config = await GitConfigManager.get({
++            fs,
++            gitdir: updatedGitdir,
++          });
++          const autocrlf = await config.get('core.autocrlf');
++          object = await fs.read(workdirPath, {
++            autocrlf,
++            hasCrlfInIndex: () =>
++              hasCrlfInIndex({
++                fs,
++                cache,
++                gitdir: updatedGitdir,
++                entry: indexEntry,
++              }),
++          });
++        }
+         const workdirOid = await hashObject$1({
+           gitdir: updatedGitdir,
+           type: 'blob',
+@@ -18006,6 +18031,7 @@ async function status({
+         if (
+           refresh &&
+           I &&
++          !statsMatch &&
+           !indexEntry.flags.intentToAdd &&
+           indexEntry.oid === workdirOid
+         ) {
+diff --git a/node_modules/isomorphic-git/managers/index.cjs b/node_modules/isomorphic-git/managers/index.cjs
+index 5d00526..6db2fe7 100644
+--- a/node_modules/isomorphic-git/managers/index.cjs
++++ b/node_modules/isomorphic-git/managers/index.cjs
+@@ -1744,16 +1744,22 @@ async function isIndexStale(fs, filepath, cache) {
+
+   const currStats = await fs.lstat(filepath);
+   if (currStats === null) return false
+-  if (compareStats(savedStats, currStats)) return true
+-  // compareStats only looks at whole seconds, but the index is often rewritten
+-  // in the same second with the same size (an entry got a new oid). Both stats
+-  // come from the same fs, so compare the full timestamps too.
+-  const saved = normalizeStats(savedStats);
+-  const curr = normalizeStats(currStats);
+-  return (
+-    saved.mtimeNanoseconds !== curr.mtimeNanoseconds ||
+-    saved.ctimeNanoseconds !== curr.ctimeNanoseconds
+-  )
++  return compareStats(savedStats, currStats)
++}
++
++// A file as new as the index may have changed without advancing its timestamp.
++function racyTimestampCheck(indexStat) {
++  let indexTimes;
++  return entry => {
++    if (!indexStat) return false
++    if (!indexTimes) indexTimes = normalizeStats(indexStat);
++    const { mtimeSeconds, mtimeNanoseconds } = indexTimes;
++    return (
++      entry.mtimeSeconds > mtimeSeconds ||
++      (entry.mtimeSeconds === mtimeSeconds &&
++        entry.mtimeNanoseconds >= mtimeNanoseconds)
++    )
++  }
+ }
+
+ class GitIndexManager {
+@@ -1765,7 +1771,7 @@ class GitIndexManager {
+    * @param {string} opts.gitdir - The path to the `.git` directory.
+    * @param {object} opts.cache - A shared cache object for storing index data.
+    * @param {boolean} [opts.allowUnmerged=true] - Whether to allow unmerged paths in the index.
+-   * @param {function(GitIndex): any} closure - A function to execute with the Git index.
++   * @param {function(GitIndex, function(Stat): boolean): any} closure - Receives the index and a check for racily clean timestamps.
+    * @returns {Promise<any>} The result of the closure function.
+    * @throws {UnmergedPathsError} If unmerged paths exist and `allowUnmerged` is `false`.
+    */
+@@ -1793,7 +1799,10 @@ class GitIndexManager {
+         throw new UnmergedPathsError(unmergedPaths)
+
+       try {
+-        result = await closure(index);
++        result = await closure(
++          index,
++          racyTimestampCheck(theIndexCache.stats.get(filepath))
++        );
+       } catch (err) {
+         // A failed closure may already have mutated the in-memory index. Drop
+         // it so the next acquire reloads the unchanged index from disk, rather
+@@ -6417,14 +6426,14 @@ class GitWalkerFs {
+       // See if we can use the SHA1 hash in the index.
+       await GitIndexManager.acquire(
+         { fs, gitdir, cache },
+-        async function (index) {
++        async function (index, isRacyTimestamp) {
+           const stage = index.entriesMap.get(entry._fullpath);
+           const { stats, filemode, changed } = await self._checkStats(
+             entry,
+             stage
+           );
+           const stale = entry._stage !== undefined && entry._stage !== stage;
+-          if (changed || stale) {
++          if (changed || stale || isRacyTimestamp(stage)) {
+             // `content` cannot take the index lock while it is held here
+             if (!stale) entry._stage = stage || null;
+             const content = await entry.content();
+@@ -6501,7 +6510,10 @@ class GitWalkerFs {
+     if (!this.indexPromise) {
+       this.indexPromise = GitIndexManager.acquire(
+         { fs, gitdir, cache },
+-        index => index
++        (index, isRacyTimestamp) => ({
++          entriesMap: index.entriesMap,
++          isRacyTimestamp,
++        })
+       );
+     }
+     return this.indexPromise
+@@ -6509,11 +6521,12 @@ class GitWalkerFs {
+
+   // Check clean files against the snapshot. Returns false for any other file.
+   async _cleanOid(entry) {
+-    const stage = (await this._indexSnapshot()).entriesMap.get(entry._fullpath);
++    const { entriesMap, isRacyTimestamp } = await this._indexSnapshot();
++    const stage = entriesMap.get(entry._fullpath);
+     if (!stage) return false
+     if (entry._stage !== undefined && entry._stage !== stage) return false
+     const { changed } = await this._checkStats(entry, stage);
+-    if (changed) return false
++    if (changed || isRacyTimestamp(stage)) return false
+     // So `content` uses the same index entry as this oid
+     entry._stage = stage;
+     return stage.oid
+diff --git a/node_modules/isomorphic-git/managers/index.d.cts b/node_modules/isomorphic-git/managers/index.d.cts
+index 86b065f..348354b 100644
+--- a/node_modules/isomorphic-git/managers/index.d.cts
++++ b/node_modules/isomorphic-git/managers/index.d.cts
+@@ -466,7 +466,7 @@ export class GitIndexManager {
+      * @param {string} opts.gitdir - The path to the `.git` directory.
+      * @param {object} opts.cache - A shared cache object for storing index data.
+      * @param {boolean} [opts.allowUnmerged=true] - Whether to allow unmerged paths in the index.
+-     * @param {function(GitIndex): any} closure - A function to execute with the Git index.
++     * @param {function(GitIndex, function(Stat): boolean): any} closure - Receives the index and a check for racily clean timestamps.
+      * @returns {Promise<any>} The result of the closure function.
+      * @throws {UnmergedPathsError} If unmerged paths exist and `allowUnmerged` is `false`.
+      */
+@@ -475,7 +475,7 @@ export class GitIndexManager {
+         gitdir: string;
+         cache: object;
+         allowUnmerged?: boolean | undefined;
+-    }, closure: (arg0: GitIndex) => any): Promise<any>;
++    }, closure: (arg0: GitIndex, arg1: (arg0: Stat) => boolean) => any): Promise<any>;
+ }
+ /**
+  * A class for managing Git references, including reading, writing, deleting, and resolving refs.
+diff --git a/node_modules/isomorphic-git/managers/index.d.ts b/node_modules/isomorphic-git/managers/index.d.ts
+index 0c1b309..2e8cabf 100644
+--- a/node_modules/isomorphic-git/managers/index.d.ts
++++ b/node_modules/isomorphic-git/managers/index.d.ts
+@@ -465,7 +465,7 @@ export class GitIndexManager {
+      * @param {string} opts.gitdir - The path to the `.git` directory.
+      * @param {object} opts.cache - A shared cache object for storing index data.
+      * @param {boolean} [opts.allowUnmerged=true] - Whether to allow unmerged paths in the index.
+-     * @param {function(GitIndex): any} closure - A function to execute with the Git index.
++     * @param {function(GitIndex, function(Stat): boolean): any} closure - Receives the index and a check for racily clean timestamps.
+      * @returns {Promise<any>} The result of the closure function.
+      * @throws {UnmergedPathsError} If unmerged paths exist and `allowUnmerged` is `false`.
+      */
+@@ -474,7 +474,7 @@ export class GitIndexManager {
+         gitdir: string;
+         cache: object;
+         allowUnmerged?: boolean | undefined;
+-    }, closure: (arg0: GitIndex) => any): Promise<any>;
++    }, closure: (arg0: GitIndex, arg1: (arg0: Stat) => boolean) => any): Promise<any>;
+ }
+ /**
+  * A class for managing Git references, including reading, writing, deleting, and resolving refs.
+diff --git a/node_modules/isomorphic-git/managers/index.js b/node_modules/isomorphic-git/managers/index.js
+index cfc935e..7d2ed97 100644
+--- a/node_modules/isomorphic-git/managers/index.js
++++ b/node_modules/isomorphic-git/managers/index.js
+@@ -1845,16 +1845,22 @@ async function isIndexStale(fs, filepath, cache) {
+
+   const currStats = await fs.lstat(filepath);
+   if (currStats === null) return false
+-  if (compareStats(savedStats, currStats)) return true
+-  // compareStats only looks at whole seconds, but the index is often rewritten
+-  // in the same second with the same size (an entry got a new oid). Both stats
+-  // come from the same fs, so compare the full timestamps too.
+-  const saved = normalizeStats(savedStats);
+-  const curr = normalizeStats(currStats);
+-  return (
+-    saved.mtimeNanoseconds !== curr.mtimeNanoseconds ||
+-    saved.ctimeNanoseconds !== curr.ctimeNanoseconds
+-  )
++  return compareStats(savedStats, currStats)
++}
++
++// A file as new as the index may have changed without advancing its timestamp.
++function racyTimestampCheck(indexStat) {
++  let indexTimes;
++  return entry => {
++    if (!indexStat) return false
++    if (!indexTimes) indexTimes = normalizeStats(indexStat);
++    const { mtimeSeconds, mtimeNanoseconds } = indexTimes;
++    return (
++      entry.mtimeSeconds > mtimeSeconds ||
++      (entry.mtimeSeconds === mtimeSeconds &&
++        entry.mtimeNanoseconds >= mtimeNanoseconds)
++    )
++  }
+ }
+
+ class GitIndexManager {
+@@ -1866,7 +1872,7 @@ class GitIndexManager {
+    * @param {string} opts.gitdir - The path to the `.git` directory.
+    * @param {object} opts.cache - A shared cache object for storing index data.
+    * @param {boolean} [opts.allowUnmerged=true] - Whether to allow unmerged paths in the index.
+-   * @param {function(GitIndex): any} closure - A function to execute with the Git index.
++   * @param {function(GitIndex, function(Stat): boolean): any} closure - Receives the index and a check for racily clean timestamps.
+    * @returns {Promise<any>} The result of the closure function.
+    * @throws {UnmergedPathsError} If unmerged paths exist and `allowUnmerged` is `false`.
+    */
+@@ -1894,7 +1900,10 @@ class GitIndexManager {
+         throw new UnmergedPathsError(unmergedPaths)
+
+       try {
+-        result = await closure(index);
++        result = await closure(
++          index,
++          racyTimestampCheck(theIndexCache.stats.get(filepath))
++        );
+       } catch (err) {
+         // A failed closure may already have mutated the in-memory index. Drop
+         // it so the next acquire reloads the unchanged index from disk, rather
+@@ -6512,14 +6521,14 @@ class GitWalkerFs {
+       // See if we can use the SHA1 hash in the index.
+       await GitIndexManager.acquire(
+         { fs, gitdir, cache },
+-        async function (index) {
++        async function (index, isRacyTimestamp) {
+           const stage = index.entriesMap.get(entry._fullpath);
+           const { stats, filemode, changed } = await self._checkStats(
+             entry,
+             stage
+           );
+           const stale = entry._stage !== undefined && entry._stage !== stage;
+-          if (changed || stale) {
++          if (changed || stale || isRacyTimestamp(stage)) {
+             // `content` cannot take the index lock while it is held here
+             if (!stale) entry._stage = stage || null;
+             const content = await entry.content();
+@@ -6596,7 +6605,10 @@ class GitWalkerFs {
+     if (!this.indexPromise) {
+       this.indexPromise = GitIndexManager.acquire(
+         { fs, gitdir, cache },
+-        index => index
++        (index, isRacyTimestamp) => ({
++          entriesMap: index.entriesMap,
++          isRacyTimestamp,
++        })
+       );
+     }
+     return this.indexPromise
+@@ -6604,11 +6616,12 @@ class GitWalkerFs {
+
+   // Check clean files against the snapshot. Returns false for any other file.
+   async _cleanOid(entry) {
+-    const stage = (await this._indexSnapshot()).entriesMap.get(entry._fullpath);
++    const { entriesMap, isRacyTimestamp } = await this._indexSnapshot();
++    const stage = entriesMap.get(entry._fullpath);
+     if (!stage) return false
+     if (entry._stage !== undefined && entry._stage !== stage) return false
+     const { changed } = await this._checkStats(entry, stage);
+-    if (changed) return false
++    if (changed || isRacyTimestamp(stage)) return false
+     // So `content` uses the same index entry as this oid
+     entry._stage = stage;
+     return stage.oid
+diff --git a/node_modules/isomorphic-git/models/index.cjs b/node_modules/isomorphic-git/models/index.cjs
+index da82798..8e1dc56 100644
+--- a/node_modules/isomorphic-git/models/index.cjs
++++ b/node_modules/isomorphic-git/models/index.cjs
+@@ -5,6 +5,7 @@ Object.defineProperty(exports, '__esModule', { value: true });
+ function _interopDefault (ex) { return (ex && (typeof ex === 'object') && 'default' in ex) ? ex['default'] : ex; }
+
+ var pify = _interopDefault(require('pify'));
++var fs = _interopDefault(require('fs'));
+
+ // Code units from U+D800 up. Only these can make the two orders differ.
+ const NEEDS_CODE_POINT_ORDER = /[\ud800-￿]/;
+@@ -745,6 +746,44 @@ function isFunction(obj) {
+   return typeof obj === 'function'
+ }
+
++const NANOSECONDS_PER_SECOND = 1000000000n;
++const STATS_HAS_DATE_GETTERS = 'mtime' in fs.Stats.prototype;
++
++function withPreciseTimestamps(lstat, boundLstat) {
++  // Custom adapters retain their existing stat API and precision.
++  if (lstat !== fs.lstat && lstat !== fs.promises.lstat) return boundLstat
++
++  return async filename => {
++    const exact = await fs.promises.lstat(filename, { bigint: true });
++    const stats = Object.create(fs.Stats.prototype);
++    for (const [key, value] of Object.entries(exact)) {
++      if (
++        typeof value === 'bigint' &&
++        !key.endsWith('Ns') &&
++        !key.endsWith('Ms')
++      ) {
++        stats[key] = Number(value);
++      }
++    }
++    for (const key of ['atime', 'mtime', 'ctime', 'birthtime']) {
++      const timestamp = exact[`${key}Ns`];
++      const remainder = timestamp % NANOSECONDS_PER_SECOND;
++      const nanoseconds =
++        remainder < 0n ? remainder + NANOSECONDS_PER_SECOND : remainder;
++      const seconds = Number((timestamp - nanoseconds) / NANOSECONDS_PER_SECOND);
++      const milliseconds = seconds * 1000 + Number(nanoseconds) / 1000000;
++      stats[`${key}Ms`] = milliseconds;
++      if (!STATS_HAS_DATE_GETTERS)
++        stats[key] = new Date(Math.round(milliseconds));
++      if (key === 'mtime' || key === 'ctime') {
++        stats[`${key}Seconds`] = seconds;
++        stats[`${key}Nanoseconds`] = Number(nanoseconds);
++      }
++    }
++    return stats
++  }
++}
++
+ // React Native file systems on iOS report a missing file with codes like
+ // ENSCOCOAERRORDOMAIN260 instead of ENOENT.
+ function isNotFoundError(err) {
+@@ -793,6 +832,8 @@ function bindFs(target, fs) {
+     }
+   }
+
++  target._lstat = withPreciseTimestamps(fs.lstat, target._lstat);
++
+   // Handle the special cases of `rm` and `cp`
+   if (isPromiseFs(fs)) {
+     if (fs.cp) target._cp = fs.cp.bind(fs);
+diff --git a/node_modules/isomorphic-git/models/index.js b/node_modules/isomorphic-git/models/index.js
+index d9d074f..acfe98a 100644
+--- a/node_modules/isomorphic-git/models/index.js
++++ b/node_modules/isomorphic-git/models/index.js
+@@ -739,6 +739,10 @@ function isFunction(obj) {
+   return typeof obj === 'function'
+ }
+
++function withPreciseTimestamps(_lstat, boundLstat) {
++  return boundLstat
++}
++
+ // React Native file systems on iOS report a missing file with codes like
+ // ENSCOCOAERRORDOMAIN260 instead of ENOENT.
+ function isNotFoundError(err) {
+@@ -787,6 +791,8 @@ function bindFs(target, fs) {
+     }
+   }
+
++  target._lstat = withPreciseTimestamps(fs.lstat, target._lstat);
++
+   // Handle the special cases of `rm` and `cp`
+   if (isPromiseFs(fs)) {
+     if (fs.cp) target._cp = fs.cp.bind(fs);

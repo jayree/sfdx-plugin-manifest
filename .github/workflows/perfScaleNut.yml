@@ -28,6 +28,8 @@ jobs:
       - uses: salesforcecli/github-workflows/.github/actions/yarnInstallWithRetries@main
         with:
           ignore-scripts: true
+      - name: Apply dependency patches
+        run: yarn patch-package --error-on-fail
       - run: |
           yarn mocha test/nuts/scale/eda.nut.ts --timeout 500000
 
