@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797184714282,
+  "lastUpdate": 1797185021314,
   "repoUrl": "https://github.com/jayree/sfdx-plugin-manifest",
   "entries": {
     "Benchmark": [
@@ -74839,6 +74839,50 @@ window.BENCHMARK_DATA = {
           {
             "name": "eda-GitRepo-win32",
             "value": 342,
+            "unit": "ms"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "49699333+dependabot[bot]@users.noreply.github.com",
+            "name": "dependabot[bot]",
+            "username": "dependabot[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "77ede1465e15d43ae5cdedbb0cbc5e5c9fab0bd0",
+          "message": "chore(deps-dev): bump tsx from 4.23.15 to 4.23.16\n\nBumps [tsx](https://github.com/privatenumber/tsx) from 4.23.15 to 4.23.16.\n- [Release notes](https://github.com/privatenumber/tsx/releases)\n- [Changelog](https://github.com/privatenumber/tsx/blob/master/release.config.cjs)\n- [Commits](https://github.com/privatenumber/tsx/compare/v4.23.15...v4.23.16)\n\n---\nupdated-dependencies:\n- dependency-name: tsx\n  dependency-version: 4.23.16\n  dependency-type: direct:development\n  update-type: version-update:semver-patch\n...\n\nSigned-off-by: dependabot[bot] <support@github.com>",
+          "timestamp": "2026-12-13T17:56:54Z",
+          "tree_id": "df72412ae23dbf01823346f6e811dd8b9f45866c",
+          "url": "https://github.com/jayree/sfdx-plugin-manifest/commit/77ede1465e15d43ae5cdedbb0cbc5e5c9fab0bd0"
+        },
+        "date": 1797185012246,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "eda-ComponentSetExtra-win32",
+            "value": 1885,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-GitDiffResolver-win32",
+            "value": 1116,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-VirtualTreeContainerExtra-win32",
+            "value": 159,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-GitRepo-win32",
+            "value": 228,
             "unit": "ms"
           }
         ]
