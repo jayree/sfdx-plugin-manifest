@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797188773368,
+  "lastUpdate": 1797382530361,
   "repoUrl": "https://github.com/jayree/sfdx-plugin-manifest",
   "entries": {
     "Benchmark": [
@@ -75235,6 +75235,50 @@ window.BENCHMARK_DATA = {
           {
             "name": "eda-GitRepo-linux",
             "value": 149,
+            "unit": "ms"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "49699333+dependabot[bot]@users.noreply.github.com",
+            "name": "dependabot[bot]",
+            "username": "dependabot[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "8b2992d69f4cc202ac111b23829ca1ef67c85fab",
+          "message": "fix(deps): bump semver from 5.7.2 to 5.7.3\n\nBumps [semver](https://github.com/npm/node-semver) from 5.7.2 to 5.7.3.\n- [Release notes](https://github.com/npm/node-semver/releases)\n- [Changelog](https://github.com/npm/node-semver/blob/v5.7.3/CHANGELOG.md)\n- [Commits](https://github.com/npm/node-semver/compare/v5.7.2...v5.7.3)\n\n---\nupdated-dependencies:\n- dependency-name: semver\n  dependency-version: 5.7.3\n  dependency-type: indirect\n...\n\nSigned-off-by: dependabot[bot] <support@github.com>",
+          "timestamp": "2026-12-16T00:54:28Z",
+          "tree_id": "47a17cf280c2cde4a44a8c4aa370c9119753ab46",
+          "url": "https://github.com/jayree/sfdx-plugin-manifest/commit/8b2992d69f4cc202ac111b23829ca1ef67c85fab"
+        },
+        "date": 1797382520600,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "eda-ComponentSetExtra-linux",
+            "value": 1830,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-GitDiffResolver-linux",
+            "value": 1037,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-VirtualTreeContainerExtra-linux",
+            "value": 217,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-GitRepo-linux",
+            "value": 248,
             "unit": "ms"
           }
         ]
