@@ -1,3 +1,12 @@
+## [6.5.4](https://github.com/jayree/sfdx-plugin-manifest/compare/6.5.3...6.5.4) (2026-12-20)
+
+
+### Bug Fixes
+
+* **deps:** bump @oclif/core from 5.1.17 to 5.1.18 ([#2624](https://github.com/jayree/sfdx-plugin-manifest/issues/2624)) ([2c9a882](https://github.com/jayree/sfdx-plugin-manifest/commit/2c9a882cfcc703ff9b6337d6e30b029f9bffad5a))
+  * additional test coverage ([b30dfb2](https://github.com/oclif/core/commit/b30dfb23c5fc8abb6cfb656ffb049569a8b454d9))
+  * keep parsed args in command line order in argv ([53376b5](https://github.com/oclif/core/commit/53376b5cc8210f9da650bc8eed1ea90b824a2a93))
+
 ## [6.5.3](https://github.com/jayree/sfdx-plugin-manifest/compare/6.5.2...6.5.3) (2026-12-13)
 
 
