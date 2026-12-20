@@ -1,3 +1,11 @@
+## [6.6.1](https://github.com/jayree/sfdx-plugin-manifest/compare/6.6.0...6.6.1) (2026-12-20)
+
+
+### Bug Fixes
+
+* **deps:** bump @salesforce/sf-plugins-core from 13.0.14 to 13.0.15 ([#2626](https://github.com/jayree/sfdx-plugin-manifest/issues/2626)) ([1b550aa](https://github.com/jayree/sfdx-plugin-manifest/commit/1b550aa338718e3266c43c9c17da25094be35275))
+  * **deps:** bump semver from 5.7.2 to 5.7.3 ([728b715](https://github.com/salesforcecli/sf-plugins-core/commit/728b715acbaf060b4e29894a1182068058430578))
+
 ## [6.6.0](https://github.com/jayree/sfdx-plugin-manifest/compare/6.5.5...6.6.0) (2026-12-20)
 
 
