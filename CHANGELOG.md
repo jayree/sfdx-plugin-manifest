@@ -1,3 +1,12 @@
+## [6.6.0](https://github.com/jayree/sfdx-plugin-manifest/compare/6.5.5...6.6.0) (2026-12-20)
+
+
+### Bug Fixes
+
+* **deps:** bump @salesforce/source-deploy-retrieve ([#2627](https://github.com/jayree/sfdx-plugin-manifest/issues/2627)) ([7031555](https://github.com/jayree/sfdx-plugin-manifest/commit/70315557e915f338b5cfcfdcf5ea2cbff3a6ea07))
+  * promote PermissionSet and CustomLabels decomposition presets to GA names @W-25111895@ ([#1893](https://github.com/forcedotcom/source-deploy-retrieve/issues/1893)) ([2563b06](https://github.com/forcedotcom/source-deploy-retrieve/commit/2563b067fcb74bb7fda2f643c93e7bf3d1824690))
+  * **registry:** add EngagementChannelType, CommunicationSubscription, CommSubscriptionChannelType ([#1895](https://github.com/forcedotcom/source-deploy-retrieve/issues/1895)) ([fa98bf1](https://github.com/forcedotcom/source-deploy-retrieve/commit/fa98bf1b85f043f7e3d1b9e6eaf91f8aa68b9b42))
+
 ## [6.5.5](https://github.com/jayree/sfdx-plugin-manifest/compare/6.5.4...6.5.5) (2026-12-20)
 
 
