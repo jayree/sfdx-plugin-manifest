@@ -1,3 +1,17 @@
+## [6.5.5](https://github.com/jayree/sfdx-plugin-manifest/compare/6.5.4...6.5.5) (2026-12-20)
+
+
+### Bug Fixes
+
+* **deps:** bump semver from 5.7.2 to 5.7.3 ([#2621](https://github.com/jayree/sfdx-plugin-manifest/issues/2621)) ([614b5f8](https://github.com/jayree/sfdx-plugin-manifest/commit/614b5f8f344723c836e7a0ef104ac6372606f02a))
+  * [`7227001`](https://github.com/npm/node-semver/commit/722700169ff904de775fb1b2b09dce700ff050b8) [#927](https://github.com/npm/node-semver/pull/927) backport v7 range parsing performance improvement to v5 (#927) (@reggi, @Copilot)
+  * [`566e22f`](https://github.com/npm/node-semver/commit/566e22f0742d96c40425072518bd9b5c94590193) [#942](https://github.com/npm/node-semver/pull/942) publish v5 releases to the legacy dist-tag (#942) (@reggi, @Copilot)
+  * [`b827b90`](https://github.com/npm/node-semver/commit/b827b902f3e4ae87b11db35ed69209a3951c7dbc) [#926](https://github.com/npm/node-semver/pull/926) backport v7 range parsing coverage to v5 (#926) (@reggi, @Copilot)
+  * [`9246ad5`](https://github.com/npm/node-semver/commit/9246ad5233c3eeb2c17fe22a36614464bb4fc31a) [#708](https://github.com/npm/node-semver/pull/708) deps: `@npmcli/template-oss@4.22.0` (#708) (@lukekarrys)
+  * [`d7654e3`](https://github.com/npm/node-semver/commit/d7654e384c6ce8dda37a988613415383a3503e6a) [#623](https://github.com/npm/node-semver/pull/623) auto publish (@lukekarrys)
+  * [`2783af2`](https://github.com/npm/node-semver/commit/2783af203701690e6cd2144323d664d563590210) [#851](https://github.com/npm/node-semver/pull/851) bump @npmcli/template-oss from 4.29.0 to 4.30.0 (#851) (@dependabot[bot], Michael Smith)
+  * [`1ed65a5`](https://github.com/npm/node-semver/commit/1ed65a5d397a335a731721a5d74fa0e8936ee038) [#734](https://github.com/npm/node-semver/pull/734) postinstall for dependabot template-oss PR (@hashtagchris)
+
 ## [6.5.4](https://github.com/jayree/sfdx-plugin-manifest/compare/6.5.3...6.5.4) (2026-12-20)
 
 
