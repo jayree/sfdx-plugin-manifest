@@ -7064,10 +7064,10 @@ object-keys@^1.1.1:
   resolved "https://registry.yarnpkg.com/object-keys/-/object-keys-1.1.1.tgz#1c47f272df277f3b1daf061677d9c82e2322c60e"
   integrity sha512-NuAESUOUMrlIXOfHKzD6bpPu3tYt3xvjNdRIQ+FeT0lNb4K8WR70CaDxhuNguS2XG+GjkyMwOzsN5ZktImfhLA==
 
-oclif@^6.0.19:
-  version "6.0.19"
-  resolved "https://registry.yarnpkg.com/oclif/-/oclif-6.0.19.tgz#64d23443ca3aa50f4bf1ba3740cc1fd7a75f8c37"
-  integrity sha512-5eXqy6marXSN8Qc9wDGGJm/EZUVdwAruTC1PzNl+kAnUyaq272Q+la6eDCocbgFLsV4d5ub3ZtaYiIS2p3ThXg==
+oclif@^6.0.20:
+  version "6.0.20"
+  resolved "https://registry.yarnpkg.com/oclif/-/oclif-6.0.20.tgz#22311c22b5c6164c602966bb9d386db9bc03f6cc"
+  integrity sha512-T+LeoqAkydLR0P2GkBede7FIPvv7/ZkCtGpVX2gM+yNQh2xHUqm1cHhNiGyGzkVBO3a8vRgSY6DUqcGJdvPKbQ==
   dependencies:
     "@aws-sdk/client-cloudfront" "^3.1155.0"
     "@aws-sdk/client-s3" "^3.1154.0"
