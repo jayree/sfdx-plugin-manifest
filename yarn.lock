@@ -5880,7 +5880,22 @@ isexe@^2.0.0:
   resolved "https://registry.yarnpkg.com/isexe/-/isexe-2.0.0.tgz#e8fbf374dc556ff8947a10dcb0572d633f2cfa10"
   integrity sha512-RHxMLp9lnKHGHRng9QFhRCMbYAcVpn69smSGcq3f36xjgVVWThj4qqLbTLlq7Ssj8B+fIQ1EuCEGI2lKsyQeIw==
 
-isomorphic-git@1.44.19, isomorphic-git@^1.44.2:
+isomorphic-git@1.45.16:
+  version "1.45.16"
+  resolved "https://registry.yarnpkg.com/isomorphic-git/-/isomorphic-git-1.45.16.tgz#381465600782da6998a9a4f9588b11f9042e4c6f"
+  integrity sha512-+GyfWVBmUmaO0Bf8xneG1NL7G1y7rFw2wmNjTZogHBMJwafZjyo0W7WiGx1JCHZG0yzEi51mYxItp9au9Q4Iew==
+  dependencies:
+    async-lock "^1.4.1"
+    clean-git-ref "^2.0.1"
+    crc-32 "^1.2.0"
+    diff3 "0.0.3"
+    ignore "^5.1.4"
+    minimisted "^2.0.0"
+    pako "^1.0.10"
+    pify "^4.0.1"
+    simple-get "^4.0.1"
+
+isomorphic-git@^1.44.2:
   version "1.44.19"
   resolved "https://registry.yarnpkg.com/isomorphic-git/-/isomorphic-git-1.44.19.tgz#19ab354f994d821cb9d6836a36cd2035f382d825"
   integrity sha512-s4g8B1KBBYMop1dU/QqratyTjdhNTPMTP9dOBurGto8lBg6fRD4J5osy9fEY+vOj8W4/QpYMs6bzwhtM5K+6Vg==
