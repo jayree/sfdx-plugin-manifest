@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798047822340,
+  "lastUpdate": 1798048464842,
   "repoUrl": "https://github.com/jayree/sfdx-plugin-manifest",
   "entries": {
     "Benchmark": [
@@ -76467,6 +76467,50 @@ window.BENCHMARK_DATA = {
           {
             "name": "eda-GitRepo-linux",
             "value": 209,
+            "unit": "ms"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "jayree.git@icloud.com",
+            "name": "jayree",
+            "username": "jayree"
+          },
+          "committer": {
+            "email": "jayree.git@icloud.com",
+            "name": "jayree",
+            "username": "jayree"
+          },
+          "distinct": true,
+          "id": "fd51e88891d8079d689b8d68c63ba29ef0d5c8fb",
+          "message": "fix(deps): trim bundled isomorphic-git and pako\n\nLimit the files that npm packs to what Node.js loads at runtime. This leaves out\nsource maps and the UMD, ESM and browser builds. The isomorphic-git patch now\nonly changes index.cjs and package.json.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+          "timestamp": "2026-12-23T18:52:00+01:00",
+          "tree_id": "d544250383f9b56f12548ced2b36fa1aa8ae895e",
+          "url": "https://github.com/jayree/sfdx-plugin-manifest/commit/fd51e88891d8079d689b8d68c63ba29ef0d5c8fb"
+        },
+        "date": 1798048453815,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "eda-ComponentSetExtra-linux",
+            "value": 1768,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-GitDiffResolver-linux",
+            "value": 1002,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-VirtualTreeContainerExtra-linux",
+            "value": 145,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-GitRepo-linux",
+            "value": 268,
             "unit": "ms"
           }
         ]
