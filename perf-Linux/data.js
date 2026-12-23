@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798048686551,
+  "lastUpdate": 1798049305219,
   "repoUrl": "https://github.com/jayree/sfdx-plugin-manifest",
   "entries": {
     "Benchmark": [
@@ -76555,6 +76555,50 @@ window.BENCHMARK_DATA = {
           {
             "name": "eda-GitRepo-linux",
             "value": 166,
+            "unit": "ms"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "jayree.git@icloud.com",
+            "name": "jayree",
+            "username": "jayree"
+          },
+          "committer": {
+            "email": "jayree.git@icloud.com",
+            "name": "jayree",
+            "username": "jayree"
+          },
+          "distinct": true,
+          "id": "dd83bf3ff18616df5b4499925890bf1c6940ef42",
+          "message": "chore: rebuild release hook bundles with semver 7.8.6\n\nThe semver bump in #2623 did not rebuild the committed bundles, so the\nrelease-hooks check failed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+          "timestamp": "2026-12-23T19:07:24+01:00",
+          "tree_id": "df2d707b35bc592800ecbc046244672c4882066e",
+          "url": "https://github.com/jayree/sfdx-plugin-manifest/commit/dd83bf3ff18616df5b4499925890bf1c6940ef42"
+        },
+        "date": 1798049294531,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "eda-ComponentSetExtra-linux",
+            "value": 1832,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-GitDiffResolver-linux",
+            "value": 1000,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-VirtualTreeContainerExtra-linux",
+            "value": 153,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-GitRepo-linux",
+            "value": 292,
             "unit": "ms"
           }
         ]
