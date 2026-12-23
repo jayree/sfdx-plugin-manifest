@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798060574427,
+  "lastUpdate": 1798061972181,
   "repoUrl": "https://github.com/jayree/sfdx-plugin-manifest",
   "entries": {
     "Benchmark": [
@@ -77032,6 +77032,50 @@ window.BENCHMARK_DATA = {
           {
             "name": "eda-GitRepo-win32",
             "value": 273,
+            "unit": "ms"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "jayree.git@icloud.com",
+            "name": "jayree",
+            "username": "jayree"
+          },
+          "committer": {
+            "email": "jayree.git@icloud.com",
+            "name": "jayree",
+            "username": "jayree"
+          },
+          "distinct": true,
+          "id": "5267fdbef3c6b3464affa2a7860d3a162b9b625c",
+          "message": "fix: compare the creation time with the index on Windows\n\nGit for Windows stores the creation time of a file as ctime in the index, but\nNode.js reports the time of the last change. Files changed after their creation\nnever matched the index that Git wrote, so all of them were read and hashed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+          "timestamp": "2026-12-23T22:31:44+01:00",
+          "tree_id": "67b272d55633fa88416448c83c486d1d94803322",
+          "url": "https://github.com/jayree/sfdx-plugin-manifest/commit/5267fdbef3c6b3464affa2a7860d3a162b9b625c"
+        },
+        "date": 1798061958594,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "eda-ComponentSetExtra-win32",
+            "value": 2991,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-GitDiffResolver-win32",
+            "value": 1881,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-VirtualTreeContainerExtra-win32",
+            "value": 223,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-GitRepo-win32",
+            "value": 311,
             "unit": "ms"
           }
         ]
