@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797805222398,
+  "lastUpdate": 1797993365123,
   "repoUrl": "https://github.com/jayree/sfdx-plugin-manifest",
   "entries": {
     "Benchmark": [
@@ -76335,6 +76335,50 @@ window.BENCHMARK_DATA = {
           {
             "name": "eda-GitRepo-linux",
             "value": 236,
+            "unit": "ms"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "49699333+dependabot[bot]@users.noreply.github.com",
+            "name": "dependabot[bot]",
+            "username": "dependabot[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "87e4263462f63fed478ba28dd67bf23ceb8a6202",
+          "message": "fix(deps): bump es-toolkit from 1.51.0 to 1.54.0\n\nBumps [es-toolkit](https://github.com/toss/es-toolkit) from 1.51.0 to 1.54.0.\n- [Release notes](https://github.com/toss/es-toolkit/releases)\n- [Changelog](https://github.com/toss/es-toolkit/blob/main/CHANGELOG.md)\n- [Commits](https://github.com/toss/es-toolkit/compare/v1.51.0...v1.54.0)\n\n---\nupdated-dependencies:\n- dependency-name: es-toolkit\n  dependency-version: 1.54.0\n  dependency-type: indirect\n...\n\nSigned-off-by: dependabot[bot] <support@github.com>",
+          "timestamp": "2026-12-23T02:34:55Z",
+          "tree_id": "582b56bc24a259dd0c02ca7fa5a34d41d31dc803",
+          "url": "https://github.com/jayree/sfdx-plugin-manifest/commit/87e4263462f63fed478ba28dd67bf23ceb8a6202"
+        },
+        "date": 1797993352792,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "eda-ComponentSetExtra-linux",
+            "value": 1592,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-GitDiffResolver-linux",
+            "value": 859,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-VirtualTreeContainerExtra-linux",
+            "value": 172,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-GitRepo-linux",
+            "value": 228,
             "unit": "ms"
           }
         ]
