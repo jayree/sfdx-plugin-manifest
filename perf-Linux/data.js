@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798055852102,
+  "lastUpdate": 1798056330051,
   "repoUrl": "https://github.com/jayree/sfdx-plugin-manifest",
   "entries": {
     "Benchmark": [
@@ -76737,6 +76737,75 @@ window.BENCHMARK_DATA = {
           {
             "name": "worktree-new-content-linux",
             "value": 870,
+            "unit": "ms"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "jayree.git@icloud.com",
+            "name": "jayree",
+            "username": "jayree"
+          },
+          "committer": {
+            "email": "jayree.git@icloud.com",
+            "name": "jayree",
+            "username": "jayree"
+          },
+          "distinct": true,
+          "id": "c55b1300e7674eebc935dfa08ea111997d7c6089",
+          "message": "test: run the packed and installed plugin\n\nInstall the tarball with the Salesforce CLI and run the installed command. Also\naccept either ref in the \"wrong multi ref\" test, because both are resolved in\nparallel.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+          "timestamp": "2026-12-23T20:55:30+01:00",
+          "tree_id": "81690c8e58361ab91ec176d8adeca943dd99cb22",
+          "url": "https://github.com/jayree/sfdx-plugin-manifest/commit/c55b1300e7674eebc935dfa08ea111997d7c6089"
+        },
+        "date": 1798056322594,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "eda-ComponentSetExtra-linux",
+            "value": 1154,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-GitDiffResolver-linux",
+            "value": 624,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-VirtualTreeContainerExtra-linux",
+            "value": 133,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-GitRepo-linux",
+            "value": 165,
+            "unit": "ms"
+          },
+          {
+            "name": "worktree-commits-linux",
+            "value": 358,
+            "unit": "ms"
+          },
+          {
+            "name": "worktree-unchanged-first-run-linux",
+            "value": 1463,
+            "unit": "ms"
+          },
+          {
+            "name": "worktree-unchanged-second-run-linux",
+            "value": 786,
+            "unit": "ms"
+          },
+          {
+            "name": "worktree-new-timestamps-linux",
+            "value": 1536,
+            "unit": "ms"
+          },
+          {
+            "name": "worktree-new-content-linux",
+            "value": 1544,
             "unit": "ms"
           }
         ]
