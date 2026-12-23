@@ -214,10 +214,7 @@ describe('working tree status of a large project', () => {
       await measure('unchanged-first-run', variant, 'HEAD');
       await measure('unchanged-second-run', variant, 'HEAD');
     });
-    for (const { filesRead } of check('unchanged-first-run', 0)) {
-      // On Windows, Git and Node.js can report different change times, so the first run may have to read the files.
-      if (process.platform !== 'win32') expect(filesRead).to.equal(0);
-    }
+    for (const { filesRead } of check('unchanged-first-run', 0)) expect(filesRead).to.equal(0);
     // Reading unchanged files again on every call is what makes large projects slow.
     for (const { filesRead } of check('unchanged-second-run', 0)) expect(filesRead).to.equal(0);
   });
@@ -241,8 +238,6 @@ describe('working tree status of a large project', () => {
     await refreshAndSaveIndex();
     await inBatches(CHANGED, (index) => writeClass(index, 2));
     await sample((variant) => measure('new-content', variant, 'HEAD'));
-    for (const { filesRead } of check('new-content', CHANGED)) {
-      if (process.platform !== 'win32') expect(filesRead).to.equal(CHANGED);
-    }
+    for (const { filesRead } of check('new-content', CHANGED)) expect(filesRead).to.equal(CHANGED);
   });
 });

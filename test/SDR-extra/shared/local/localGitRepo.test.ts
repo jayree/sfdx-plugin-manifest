@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import fs, { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -317,6 +318,43 @@ describe('GitRepo', () => {
 
       assert.ok(status.some(([filepath]) => filepath.includes('Linked.cls')));
     });
+  });
+
+  it('does not read files that are unchanged according to the index of Git', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'sfdx-plugin-manifest-local-repo-'));
+    const filepath = join(dir, 'force-app', 'MyClass.cls');
+    const runGit = (...args: string[]): string => execFileSync('git', args, { cwd: dir, encoding: 'utf8' });
+    const originalReadFile = fs.readFile;
+    const readFiles: unknown[] = [];
+
+    try {
+      await git.init({ fs, dir });
+      await commitFile(dir, 'force-app/MyClass.cls', 'public class MyClass {}', 'initial commit');
+      // On Windows, the time of the last change now differs from the creation time.
+      await fs.utimes(filepath, 946_684_800, 946_684_800);
+      runGit('add', '--refresh', '.');
+      assert.match(runGit('ls-files', '--debug'), /mtime: 946684800:0/);
+
+      // GitRepo copies the functions of this object when it is created.
+      fs.readFile = (async (...args: Parameters<typeof fs.readFile>) => {
+        readFiles.push(args[0]);
+        return originalReadFile(...args);
+      }) as typeof fs.readFile;
+      const repo = GitRepo.getInstance({
+        dir,
+        packageDirs: [{ name: 'force-app', path: 'force-app', fullPath: join(dir, 'force-app') }],
+      });
+      Object.assign(repo, { lifecycle: { emitWarning: async (): Promise<void> => {} } });
+
+      assert.deepEqual(await repo.getStatus('HEAD'), [[filepath, 1, 1, 1]]);
+      assert.deepEqual(
+        readFiles.filter((file) => typeof file === 'string' && file.endsWith('.cls')),
+        [],
+      );
+    } finally {
+      fs.readFile = originalReadFile;
+      await rm(dir, { recursive: true, force: true });
+    }
   });
 
   it('removes files detected as moved and emits the move warning', async () => {
