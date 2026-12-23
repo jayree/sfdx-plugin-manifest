@@ -86,7 +86,8 @@ describe('installed package', () => {
     const url = `file:${tarball.replaceAll('\\', '/')}`;
     // The tarball is not signed, and the CLI would ask for confirmation.
     await writeFile(join(tmp, 'config', 'unsignedPluginAllowList.json'), JSON.stringify([url]));
-    run(`sf plugins install "${url}"`, tmp);
+    // Not started in `tmp`, because a remaining background process of the CLI would lock it on Windows.
+    run(`sf plugins install "${url}"`, root);
 
     project = join(tmp, 'project');
     await mkdir(join(project, 'force-app/main/default/classes'), { recursive: true });
@@ -109,7 +110,12 @@ describe('installed package', () => {
   });
 
   after(async () => {
-    if (tmp) await rm(tmp, { recursive: true, force: true, maxRetries: 5 });
+    try {
+      if (tmp) await rm(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+    } catch (error) {
+      // A directory left in the temp folder is no reason to fail.
+      if ((error as NodeJS.ErrnoException).code !== 'EBUSY') throw error;
+    }
   });
 
   it('creates the manifests for two commits', async () => {
