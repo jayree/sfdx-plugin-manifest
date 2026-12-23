@@ -33,6 +33,23 @@ jobs:
       - run: |
           yarn mocha test/nuts/scale/eda.nut.ts --timeout 500000
 
+      # Runners differ too much in speed to compare separate runs, so main is measured in the same job
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          path: baseline
+          persist-credentials: false
+      - name: Install main as baseline
+        working-directory: baseline
+        run: yarn install --frozen-lockfile --ignore-scripts --network-timeout 600000 && yarn patch-package --error-on-fail
+      - name: Compare the working tree status with main
+        run: yarn mocha test/nuts/scale/worktree.nut.ts --timeout 1800000
+        env:
+          PERF_COMPONENTS: 5000
+          PERF_SAMPLES: 5
+          PERF_BASELINE: baseline
+          PERF_RECORD: true
+
       # Run `github-action-benchmark` action
       - name: Store benchmark result
         uses: benchmark-action/github-action-benchmark@v1
