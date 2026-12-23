@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798059604843,
+  "lastUpdate": 1798060383931,
   "repoUrl": "https://github.com/jayree/sfdx-plugin-manifest",
   "entries": {
     "Benchmark": [
@@ -77082,6 +77082,50 @@ window.BENCHMARK_DATA = {
           {
             "name": "worktree-new-content-linux",
             "value": 2636,
+            "unit": "ms"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "jayree.git@icloud.com",
+            "name": "jayree",
+            "username": "jayree"
+          },
+          "committer": {
+            "email": "jayree.git@icloud.com",
+            "name": "jayree",
+            "username": "jayree"
+          },
+          "distinct": true,
+          "id": "1667559c3e7310b190b459c67781e8deccb7adf5",
+          "message": "test: keep the working tree timings out of the benchmark alert\n\ngithub-action-benchmark compares with the previous run, which may have used a\nrunner twice as fast. The comparison with main in the same job remains.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+          "timestamp": "2026-12-23T22:09:42+01:00",
+          "tree_id": "c86522725b42877112f6b81f579b06b0b14ff0de",
+          "url": "https://github.com/jayree/sfdx-plugin-manifest/commit/1667559c3e7310b190b459c67781e8deccb7adf5"
+        },
+        "date": 1798060375411,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "eda-ComponentSetExtra-linux",
+            "value": 1141,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-GitDiffResolver-linux",
+            "value": 623,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-VirtualTreeContainerExtra-linux",
+            "value": 93,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-GitRepo-linux",
+            "value": 183,
             "unit": "ms"
           }
         ]
