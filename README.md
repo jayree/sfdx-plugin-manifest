@@ -239,3 +239,9 @@ There are some benchmark.js checks to get a baseline for `jayree manifest git di
 
 https://jayree.github.io/sfdx-plugin-manifest/perf-Linux/  
 https://jayree.github.io/sfdx-plugin-manifest/perf-Windows/
+
+`test/nuts/scale/worktree.nut.ts` compares a commit with the working tree of a generated project. On every push, the `perf-scale-nuts` workflow measures the branch and `main` alternately on the same runner with 10,000 files, and adds the comparison to the job summary. To run it locally against another installed checkout:
+
+```sh
+PERF_COMPONENTS=5000 PERF_SAMPLES=5 PERF_BASELINE=../sfdx-plugin-manifest-main yarn mocha test/nuts/scale/worktree.nut.ts --timeout 1800000
+```
