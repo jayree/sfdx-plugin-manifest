@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798057730995,
+  "lastUpdate": 1798059059018,
   "repoUrl": "https://github.com/jayree/sfdx-plugin-manifest",
   "entries": {
     "Benchmark": [
@@ -76944,6 +76944,75 @@ window.BENCHMARK_DATA = {
           {
             "name": "worktree-new-content-linux",
             "value": 1453,
+            "unit": "ms"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "jayree.git@icloud.com",
+            "name": "jayree",
+            "username": "jayree"
+          },
+          "committer": {
+            "email": "jayree.git@icloud.com",
+            "name": "jayree",
+            "username": "jayree"
+          },
+          "distinct": true,
+          "id": "4970467a434d121078ce382dd133446bf665b9f4",
+          "message": "fix(deps): skip reading blobs of unchanged CRLF files\n\nSince 1.45.2 isomorphic-git reads the blob from the index for every CRLF file\nwhen core.autocrlf is set. Compare the hash of the converted content first. If\nit matches the index entry, the blob cannot contain CRLF.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+          "timestamp": "2026-12-23T21:48:04+01:00",
+          "tree_id": "6ecadc7b7d6495abda0f0be63bc63d785934d776",
+          "url": "https://github.com/jayree/sfdx-plugin-manifest/commit/4970467a434d121078ce382dd133446bf665b9f4"
+        },
+        "date": 1798059052099,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "eda-ComponentSetExtra-linux",
+            "value": 1130,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-GitDiffResolver-linux",
+            "value": 634,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-VirtualTreeContainerExtra-linux",
+            "value": 88,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-GitRepo-linux",
+            "value": 145,
+            "unit": "ms"
+          },
+          {
+            "name": "worktree-commits-linux",
+            "value": 369,
+            "unit": "ms"
+          },
+          {
+            "name": "worktree-unchanged-first-run-linux",
+            "value": 612,
+            "unit": "ms"
+          },
+          {
+            "name": "worktree-unchanged-second-run-linux",
+            "value": 638,
+            "unit": "ms"
+          },
+          {
+            "name": "worktree-new-timestamps-linux",
+            "value": 1024,
+            "unit": "ms"
+          },
+          {
+            "name": "worktree-new-content-linux",
+            "value": 676,
             "unit": "ms"
           }
         ]
