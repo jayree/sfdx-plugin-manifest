@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797994248382,
+  "lastUpdate": 1798047921652,
   "repoUrl": "https://github.com/jayree/sfdx-plugin-manifest",
   "entries": {
     "Benchmark": [
@@ -76467,6 +76467,50 @@ window.BENCHMARK_DATA = {
           {
             "name": "eda-GitRepo-win32",
             "value": 292,
+            "unit": "ms"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "jayree.git@icloud.com",
+            "name": "jayree",
+            "username": "jayree"
+          },
+          "committer": {
+            "email": "jayree.git@icloud.com",
+            "name": "jayree",
+            "username": "jayree"
+          },
+          "distinct": true,
+          "id": "b46a04bddff69a874ce4acda18290051970d436e",
+          "message": "fix(deps): bump isomorphic-git from 1.45.7 to 1.45.16\n\nRegenerate the patch from isomorphic-git#2567 merged onto v1.45.16. It now also\nkeeps the assume-unchanged flag when an index refresh rewrites an entry.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+          "timestamp": "2026-12-23T18:42:23+01:00",
+          "tree_id": "6f0ac6b77121329a4243588a9840732c902f1b22",
+          "url": "https://github.com/jayree/sfdx-plugin-manifest/commit/b46a04bddff69a874ce4acda18290051970d436e"
+        },
+        "date": 1798047907464,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "eda-ComponentSetExtra-win32",
+            "value": 3045,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-GitDiffResolver-win32",
+            "value": 1934,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-VirtualTreeContainerExtra-win32",
+            "value": 243,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-GitRepo-win32",
+            "value": 342,
             "unit": "ms"
           }
         ]
