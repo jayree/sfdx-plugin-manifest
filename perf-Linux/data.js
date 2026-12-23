@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798056703489,
+  "lastUpdate": 1798057730995,
   "repoUrl": "https://github.com/jayree/sfdx-plugin-manifest",
   "entries": {
     "Benchmark": [
@@ -76875,6 +76875,75 @@ window.BENCHMARK_DATA = {
           {
             "name": "worktree-new-content-linux",
             "value": 1449,
+            "unit": "ms"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "jayree.git@icloud.com",
+            "name": "jayree",
+            "username": "jayree"
+          },
+          "committer": {
+            "email": "jayree.git@icloud.com",
+            "name": "jayree",
+            "username": "jayree"
+          },
+          "distinct": true,
+          "id": "b48aabcdc9926d37fa643da62d7be47f83983b4c",
+          "message": "chore: rebuild release hook bundles with semver 7.8.6\n\nThe semver bump in #2623 did not rebuild the committed bundles, so the\nrelease-hooks check failed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+          "timestamp": "2026-12-23T21:25:06+01:00",
+          "tree_id": "768ab196143cd621b148434f72d8499ef09df442",
+          "url": "https://github.com/jayree/sfdx-plugin-manifest/commit/b48aabcdc9926d37fa643da62d7be47f83983b4c"
+        },
+        "date": 1798057722316,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "eda-ComponentSetExtra-linux",
+            "value": 1122,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-GitDiffResolver-linux",
+            "value": 594,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-VirtualTreeContainerExtra-linux",
+            "value": 129,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-GitRepo-linux",
+            "value": 156,
+            "unit": "ms"
+          },
+          {
+            "name": "worktree-commits-linux",
+            "value": 341,
+            "unit": "ms"
+          },
+          {
+            "name": "worktree-unchanged-first-run-linux",
+            "value": 1448,
+            "unit": "ms"
+          },
+          {
+            "name": "worktree-unchanged-second-run-linux",
+            "value": 783,
+            "unit": "ms"
+          },
+          {
+            "name": "worktree-new-timestamps-linux",
+            "value": 1480,
+            "unit": "ms"
+          },
+          {
+            "name": "worktree-new-content-linux",
+            "value": 1453,
             "unit": "ms"
           }
         ]
