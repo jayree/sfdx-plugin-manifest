@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798056917801,
+  "lastUpdate": 1798057900751,
   "repoUrl": "https://github.com/jayree/sfdx-plugin-manifest",
   "entries": {
     "Benchmark": [
@@ -76850,6 +76850,75 @@ window.BENCHMARK_DATA = {
           {
             "name": "worktree-new-content-win32",
             "value": 2628,
+            "unit": "ms"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "jayree.git@icloud.com",
+            "name": "jayree",
+            "username": "jayree"
+          },
+          "committer": {
+            "email": "jayree.git@icloud.com",
+            "name": "jayree",
+            "username": "jayree"
+          },
+          "distinct": true,
+          "id": "b48aabcdc9926d37fa643da62d7be47f83983b4c",
+          "message": "chore: rebuild release hook bundles with semver 7.8.6\n\nThe semver bump in #2623 did not rebuild the committed bundles, so the\nrelease-hooks check failed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+          "timestamp": "2026-12-23T21:25:06+01:00",
+          "tree_id": "768ab196143cd621b148434f72d8499ef09df442",
+          "url": "https://github.com/jayree/sfdx-plugin-manifest/commit/b48aabcdc9926d37fa643da62d7be47f83983b4c"
+        },
+        "date": 1798057891248,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "eda-ComponentSetExtra-win32",
+            "value": 1787,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-GitDiffResolver-win32",
+            "value": 1109,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-VirtualTreeContainerExtra-win32",
+            "value": 158,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-GitRepo-win32",
+            "value": 222,
+            "unit": "ms"
+          },
+          {
+            "name": "worktree-commits-win32",
+            "value": 421,
+            "unit": "ms"
+          },
+          {
+            "name": "worktree-unchanged-first-run-win32",
+            "value": 1890,
+            "unit": "ms"
+          },
+          {
+            "name": "worktree-unchanged-second-run-win32",
+            "value": 965,
+            "unit": "ms"
+          },
+          {
+            "name": "worktree-new-timestamps-win32",
+            "value": 1946,
+            "unit": "ms"
+          },
+          {
+            "name": "worktree-new-content-win32",
+            "value": 1880,
             "unit": "ms"
           }
         ]
