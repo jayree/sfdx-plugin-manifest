@@ -1,3 +1,10 @@
+## [6.6.3](https://github.com/jayree/sfdx-plugin-manifest/compare/6.6.2...6.6.3) (2026-12-23)
+
+
+### Bug Fixes
+
+* **deps:** bump http-cache-semantics from 4.2.0 to 4.3.0 ([#2636](https://github.com/jayree/sfdx-plugin-manifest/issues/2636)) ([5b3fbff](https://github.com/jayree/sfdx-plugin-manifest/commit/5b3fbff30c5f2cd8c9c841e749b692fe601ee109))
+
 ## [6.6.2](https://github.com/jayree/sfdx-plugin-manifest/compare/6.6.1...6.6.2) (2026-12-23)
 
 
