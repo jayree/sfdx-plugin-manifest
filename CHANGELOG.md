@@ -1,3 +1,126 @@
+## [6.6.3](https://github.com/jayree/sfdx-plugin-manifest/compare/6.6.2...6.6.3) (2026-12-23)
+
+
+### Bug Fixes
+
+* **deps:** bump http-cache-semantics from 4.2.0 to 4.3.0 ([#2636](https://github.com/jayree/sfdx-plugin-manifest/issues/2636)) ([5b3fbff](https://github.com/jayree/sfdx-plugin-manifest/commit/5b3fbff30c5f2cd8c9c841e749b692fe601ee109))
+
+## [6.6.2](https://github.com/jayree/sfdx-plugin-manifest/compare/6.6.1...6.6.2) (2026-12-23)
+
+
+### Bug Fixes
+
+* **deps:** bump es-toolkit from 1.51.0 to 1.54.0 ([#2635](https://github.com/jayree/sfdx-plugin-manifest/issues/2635)) ([ca3ee00](https://github.com/jayree/sfdx-plugin-manifest/commit/ca3ee001d07c876835b5d665072ed903c54de956))
+  *   Fixed `retry` to stop waiting for the delay when the signal is aborted. ([#2223](https://redirect.github.com/toss/es-toolkit/pull/2223), [#2256](https://redirect.github.com/toss/es-toolkit/pull/2256))
+  *   Fixed `isJSONValue` to return `false` for `NaN` and `Infinity`. ([#2241](https://redirect.github.com/toss/es-toolkit/pull/2241))
+  *   Fixed `reduce` in `es-toolkit/map` and `es-toolkit/set` to treat a `null` or `undefined` initial value as a real accumulator. ([#2196](https://redirect.github.com/toss/es-toolkit/pull/2196))
+  *   Improved the performance of `camelCase`, `kebabCase`, `snakeCase`, and `merge`. ([#2233](https://redirect.github.com/toss/es-toolkit/pull/2233), [#2197](https://redirect.github.com/toss/es-toolkit/pull/2197))
+  *   `throttle` now runs once at the end of each window during continuous calls, instead of running late or dropping calls. `flush` now opens a new window from that point. ([#2247](https://redirect.github.com/toss/es-toolkit/pull/2247))
+  *   `round` now rounds a number as the decimal it is written as, so `round(1.005, 2)` returns `1.01` instead of `1`. ([#2248](https://redirect.github.com/toss/es-toolkit/pull/2248))
+  *   `before`, `after`, `negate`, `curry`, and `curryRight` now call the function with the caller's `this`. ([#2246](https://redirect.github.com/toss/es-toolkit/pull/2246), [#2251](https://redirect.github.com/toss/es-toolkit/pull/2251), [#2253](https://redirect.github.com/toss/es-toolkit/pull/2253))
+  *   Fixed `compat/debounce` and `compat/throttle` to match Lodash's timing for `maxWait`, `flush`, and trailing calls. ([#2201](https://redirect.github.com/toss/es-toolkit/pull/2201), [#2247](https://redirect.github.com/toss/es-toolkit/pull/2247), [#2257](https://redirect.github.com/toss/es-toolkit/pull/2257))
+  *   Fixed `compat/bind`, `compat/bindKey`, `compat/curry`, and `compat/curryRight` to accept `_` as the placeholder. ([#2230](https://redirect.github.com/toss/es-toolkit/pull/2230), [#2254](https://redirect.github.com/toss/es-toolkit/pull/2254))
+  *   Fixed `compat/capitalize` to lowercase the string before capitalizing it. ([#2199](https://redirect.github.com/toss/es-toolkit/pull/2199))
+  *   Fixed `compat/truncate` to treat an explicit `undefined` length as `0`. ([#2205](https://redirect.github.com/toss/es-toolkit/pull/2205))
+  *   Fixed `compat/keysIn` and `compat/defaults` to handle inherited keys like Lodash. ([#2203](https://redirect.github.com/toss/es-toolkit/pull/2203))
+  *   Fixed `compat/rest` to treat a negative or `NaN` start as `0`. ([#2200](https://redirect.github.com/toss/es-toolkit/pull/2200))
+  *   Fixed `compat/invoke` to return `undefined` when an intermediate path is missing. ([#2217](https://redirect.github.com/toss/es-toolkit/pull/2217))
+  *   Fixed `compat/matchesProperty` to not match `undefined` against a defined value. ([#2220](https://redirect.github.com/toss/es-toolkit/pull/2220))
+  *   Exported the `MemoizedFunction`, `MapCache`, and `MapCacheConstructor` types from `es-toolkit/compat`. ([#2194](https://redirect.github.com/toss/es-toolkit/pull/2194))
+  *   Added timing diagrams to the `debounce` and `throttle` documentation. ([#2250](https://redirect.github.com/toss/es-toolkit/pull/2250))
+  *   Aligned the reference documentation across the four languages, and added a lint that checks translations against the English pages. ([#2235](https://redirect.github.com/toss/es-toolkit/pull/2235), [#2240](https://redirect.github.com/toss/es-toolkit/pull/2240), [#2245](https://redirect.github.com/toss/es-toolkit/pull/2245))
+  *   Switched benchmarks to run with mitata on plain Node.js. ([#2202](https://redirect.github.com/toss/es-toolkit/pull/2202), [#2204](https://redirect.github.com/toss/es-toolkit/pull/2204))
+  *   Added support for per-function imports like `es-toolkit/array/chunk`. ([#2173](https://redirect.github.com/toss/es-toolkit/pull/2173))
+  *   Fixed `reduceAsync` to preserve explicitly provided `null` and `undefined` initial values. ([#2176](https://redirect.github.com/toss/es-toolkit/pull/2176))
+  *   Fixed circular dependency warnings in bundlers when importing `orderBy` or `sortBy`. ([#2187](https://redirect.github.com/toss/es-toolkit/pull/2187))
+  *   Fixed `truncate` in `es-toolkit/compat` to preserve separator boundaries, matching Lodash's behavior. ([#2180](https://redirect.github.com/toss/es-toolkit/pull/2180))
+  *   Fixed `isError` in `es-toolkit/compat` to return `true` for `DOMException` and error-like objects, matching Lodash's behavior. ([#2188](https://redirect.github.com/toss/es-toolkit/pull/2188))
+  *   Fixed `retry` to stop waiting for the delay when the signal is aborted. ([#2223](https://redirect.github.com/toss/es-toolkit/issues/2223), [#2256](https://redirect.github.com/toss/es-toolkit/issues/2256))
+  *   Fixed `isJSONValue` to return `false` for `NaN` and `Infinity`. ([#2241](https://redirect.github.com/toss/es-toolkit/issues/2241))
+  *   Fixed `reduce` in `es-toolkit/map` and `es-toolkit/set` to treat a `null` or `undefined` initial value as a real accumulator. ([#2196](https://redirect.github.com/toss/es-toolkit/issues/2196))
+  *   Improved the performance of `camelCase`, `kebabCase`, `snakeCase`, and `merge`. ([#2233](https://redirect.github.com/toss/es-toolkit/issues/2233), [#2197](https://redirect.github.com/toss/es-toolkit/issues/2197))
+  *   `throttle` now runs once at the end of each window during continuous calls, instead of running late or dropping calls. `flush` now opens a new window from that point. ([#2247](https://redirect.github.com/toss/es-toolkit/issues/2247))
+  *   `round` now rounds a number as the decimal it is written as, so `round(1.005, 2)` returns `1.01` instead of `1`. ([#2248](https://redirect.github.com/toss/es-toolkit/issues/2248))
+  *   `before`, `after`, `negate`, `curry`, and `curryRight` now call the function with the caller's `this`. ([#2246](https://redirect.github.com/toss/es-toolkit/issues/2246), [#2251](https://redirect.github.com/toss/es-toolkit/issues/2251), [#2253](https://redirect.github.com/toss/es-toolkit/issues/2253))
+  *   Fixed `compat/debounce` and `compat/throttle` to match Lodash's timing for `maxWait`, `flush`, and trailing calls. ([#2201](https://redirect.github.com/toss/es-toolkit/issues/2201), [#2247](https://redirect.github.com/toss/es-toolkit/issues/2247), [#2257](https://redirect.github.com/toss/es-toolkit/issues/2257))
+  *   Fixed `compat/bind`, `compat/bindKey`, `compat/curry`, and `compat/curryRight` to accept `_` as the placeholder. ([#2230](https://redirect.github.com/toss/es-toolkit/issues/2230), [#2254](https://redirect.github.com/toss/es-toolkit/issues/2254))
+  *   Fixed `compat/capitalize` to lowercase the string before capitalizing it. ([#2199](https://redirect.github.com/toss/es-toolkit/issues/2199))
+  *   Fixed `compat/truncate` to treat an explicit `undefined` length as `0`. ([#2205](https://redirect.github.com/toss/es-toolkit/issues/2205))
+  *   Fixed `compat/keysIn` and `compat/defaults` to handle inherited keys like Lodash. ([#2203](https://redirect.github.com/toss/es-toolkit/issues/2203))
+  *   Fixed `compat/rest` to treat a negative or `NaN` start as `0`. ([#2200](https://redirect.github.com/toss/es-toolkit/issues/2200))
+  *   Fixed `compat/invoke` to return `undefined` when an intermediate path is missing. ([#2217](https://redirect.github.com/toss/es-toolkit/issues/2217))
+  *   Fixed `compat/matchesProperty` to not match `undefined` against a defined value. ([#2220](https://redirect.github.com/toss/es-toolkit/issues/2220))
+  *   Exported the `MemoizedFunction`, `MapCache`, and `MapCacheConstructor` types from `es-toolkit/compat`. ([#2194](https://redirect.github.com/toss/es-toolkit/issues/2194))
+  *   Added timing diagrams to the `debounce` and `throttle` documentation. ([#2250](https://redirect.github.com/toss/es-toolkit/issues/2250))
+  *   Aligned the reference documentation across the four languages, and added a lint that checks translations against the English pages. ([#2235](https://redirect.github.com/toss/es-toolkit/issues/2235), [#2240](https://redirect.github.com/toss/es-toolkit/issues/2240), [#2245](https://redirect.github.com/toss/es-toolkit/issues/2245))
+  *   Switched benchmarks to run with mitata on plain Node.js. ([#2202](https://redirect.github.com/toss/es-toolkit/issues/2202), [#2204](https://redirect.github.com/toss/es-toolkit/issues/2204))
+
+## [6.6.1](https://github.com/jayree/sfdx-plugin-manifest/compare/6.6.0...6.6.1) (2026-12-20)
+
+
+### Bug Fixes
+
+* **deps:** bump @salesforce/sf-plugins-core from 13.0.14 to 13.0.15 ([#2626](https://github.com/jayree/sfdx-plugin-manifest/issues/2626)) ([1b550aa](https://github.com/jayree/sfdx-plugin-manifest/commit/1b550aa338718e3266c43c9c17da25094be35275))
+  * **deps:** bump semver from 5.7.2 to 5.7.3 ([728b715](https://github.com/salesforcecli/sf-plugins-core/commit/728b715acbaf060b4e29894a1182068058430578))
+
+## [6.6.0](https://github.com/jayree/sfdx-plugin-manifest/compare/6.5.5...6.6.0) (2026-12-20)
+
+
+### Bug Fixes
+
+* **deps:** bump @salesforce/source-deploy-retrieve ([#2627](https://github.com/jayree/sfdx-plugin-manifest/issues/2627)) ([7031555](https://github.com/jayree/sfdx-plugin-manifest/commit/70315557e915f338b5cfcfdcf5ea2cbff3a6ea07))
+  * promote PermissionSet and CustomLabels decomposition presets to GA names @W-25111895@ ([#1893](https://github.com/forcedotcom/source-deploy-retrieve/issues/1893)) ([2563b06](https://github.com/forcedotcom/source-deploy-retrieve/commit/2563b067fcb74bb7fda2f643c93e7bf3d1824690))
+  * **registry:** add EngagementChannelType, CommunicationSubscription, CommSubscriptionChannelType ([#1895](https://github.com/forcedotcom/source-deploy-retrieve/issues/1895)) ([fa98bf1](https://github.com/forcedotcom/source-deploy-retrieve/commit/fa98bf1b85f043f7e3d1b9e6eaf91f8aa68b9b42))
+
+## [6.5.5](https://github.com/jayree/sfdx-plugin-manifest/compare/6.5.4...6.5.5) (2026-12-20)
+
+
+### Bug Fixes
+
+* **deps:** bump semver from 5.7.2 to 5.7.3 ([#2621](https://github.com/jayree/sfdx-plugin-manifest/issues/2621)) ([614b5f8](https://github.com/jayree/sfdx-plugin-manifest/commit/614b5f8f344723c836e7a0ef104ac6372606f02a))
+  * [`7227001`](https://github.com/npm/node-semver/commit/722700169ff904de775fb1b2b09dce700ff050b8) [#927](https://github.com/npm/node-semver/pull/927) backport v7 range parsing performance improvement to v5 (#927) (@reggi, @Copilot)
+  * [`566e22f`](https://github.com/npm/node-semver/commit/566e22f0742d96c40425072518bd9b5c94590193) [#942](https://github.com/npm/node-semver/pull/942) publish v5 releases to the legacy dist-tag (#942) (@reggi, @Copilot)
+  * [`b827b90`](https://github.com/npm/node-semver/commit/b827b902f3e4ae87b11db35ed69209a3951c7dbc) [#926](https://github.com/npm/node-semver/pull/926) backport v7 range parsing coverage to v5 (#926) (@reggi, @Copilot)
+  * [`9246ad5`](https://github.com/npm/node-semver/commit/9246ad5233c3eeb2c17fe22a36614464bb4fc31a) [#708](https://github.com/npm/node-semver/pull/708) deps: `@npmcli/template-oss@4.22.0` (#708) (@lukekarrys)
+  * [`d7654e3`](https://github.com/npm/node-semver/commit/d7654e384c6ce8dda37a988613415383a3503e6a) [#623](https://github.com/npm/node-semver/pull/623) auto publish (@lukekarrys)
+  * [`2783af2`](https://github.com/npm/node-semver/commit/2783af203701690e6cd2144323d664d563590210) [#851](https://github.com/npm/node-semver/pull/851) bump @npmcli/template-oss from 4.29.0 to 4.30.0 (#851) (@dependabot[bot], Michael Smith)
+  * [`1ed65a5`](https://github.com/npm/node-semver/commit/1ed65a5d397a335a731721a5d74fa0e8936ee038) [#734](https://github.com/npm/node-semver/pull/734) postinstall for dependabot template-oss PR (@hashtagchris)
+
+## [6.5.4](https://github.com/jayree/sfdx-plugin-manifest/compare/6.5.3...6.5.4) (2026-12-20)
+
+
+### Bug Fixes
+
+* **deps:** bump @oclif/core from 5.1.17 to 5.1.18 ([#2624](https://github.com/jayree/sfdx-plugin-manifest/issues/2624)) ([2c9a882](https://github.com/jayree/sfdx-plugin-manifest/commit/2c9a882cfcc703ff9b6337d6e30b029f9bffad5a))
+  * additional test coverage ([b30dfb2](https://github.com/oclif/core/commit/b30dfb23c5fc8abb6cfb656ffb049569a8b454d9))
+  * keep parsed args in command line order in argv ([53376b5](https://github.com/oclif/core/commit/53376b5cc8210f9da650bc8eed1ea90b824a2a93))
+
+## [6.5.3](https://github.com/jayree/sfdx-plugin-manifest/compare/6.5.2...6.5.3) (2026-12-13)
+
+
+### Bug Fixes
+
+* **deps:** bump @salesforce/core from 9.6.6 to 9.8.0 ([#2617](https://github.com/jayree/sfdx-plugin-manifest/issues/2617)) ([536449c](https://github.com/jayree/sfdx-plugin-manifest/commit/536449ca744b822f96e67cdd64b18a1c60f04380))
+  * add a dpop option to AuthInfo for JWT logins ([5560e63](https://github.com/forcedotcom/sfdx-core/commit/5560e63f8490e5b2e00976faca216d9719a3bc2e))
+  * add DPoP (RFC 9449) support to auth and connections ([6f67691](https://github.com/forcedotcom/sfdx-core/commit/6f67691b12dfb63d322bfc5310389b492736e2e7))
+  * explain when an app requires DPoP ([a08b779](https://github.com/forcedotcom/sfdx-core/commit/a08b779aebdc6b8a8d0a42b58ff82db25e8e0e0c))
+  * log child orgs in with their parent org's DPoP mode ([9ac8ee3](https://github.com/forcedotcom/sfdx-core/commit/9ac8ee384ecb93eaeb8f3374a7c734c717002de8))
+  * messages reworded to remove command-specific mentions ([566ad4e](https://github.com/forcedotcom/sfdx-core/commit/566ad4e6780f7b39e44b0b7d96670cdc38ae7188))
+  * replace SF_DISABLE_DPOP with a WebOAuthServer dpop option ([cef3e80](https://github.com/forcedotcom/sfdx-core/commit/cef3e80d4d1316f2b78faa92494e6e24fb0d2434))
+  * send requests outside the connection with fresh DPoP proofs ([5414b56](https://github.com/forcedotcom/sfdx-core/commit/5414b5663448f9bf840623faad9d71f44a1dffe2))
+  * add configurationBundle scratch org option with validation ([7fedfb2](https://github.com/forcedotcom/sfdx-core/commit/7fedfb2a07cb1e5b6f64e8a4c2e5069311a89385))
+  * bind caller-built DPoP requests and fail fast on streaming ([e6c53c0](https://github.com/forcedotcom/sfdx-core/commit/e6c53c0b9f9322daec6e658e48999e52bcb43b2b))
+  * bind web logins to DPoP when clientApp is undefined ([5b57543](https://github.com/forcedotcom/sfdx-core/commit/5b57543249e4c4929b9a7e549aaee75d61e63a54))
+  * correcting release versioning (W-24703115) ([3303797](https://github.com/forcedotcom/sfdx-core/commit/33037974238eee85e781810ab145f3989114c601))
+  * keep a DPoP key that another authorization still uses ([f2b04dc](https://github.com/forcedotcom/sfdx-core/commit/f2b04dc95c520837a8606ae17c39fbef0d47de34))
+  * keep a JWT authorization's mode when re-minting ([d48b81c](https://github.com/forcedotcom/sfdx-core/commit/d48b81ca81d26ae4649d17272d09085c80b6921d))
+  * retry a DPoP nonce challenge sent as a SOAP fault ([e445fcf](https://github.com/forcedotcom/sfdx-core/commit/e445fcfb705342ebb5f3cfe0fee042df28df0c28))
+  * send the stored DPoP nonce on a refresh-token refresh ([2fcbcb2](https://github.com/forcedotcom/sfdx-core/commit/2fcbcb2446096740acc4f023064097e1c259327d))
+  * store macOS DPoP keys with /usr/bin/security, not swift ([51696da](https://github.com/forcedotcom/sfdx-core/commit/51696da68643af5a60fb98714d120ba2100b7aa6))
+  * store the DPoP token type unencrypted ([b24c7bf](https://github.com/forcedotcom/sfdx-core/commit/b24c7bf1ca2ad1b3ccc9057826041a11212bbe79))
+  * address review comments on configurationBundle validation ([a6d33c4](https://github.com/forcedotcom/sfdx-core/commit/a6d33c40aaa816ce122dcfd494714051effd0a39))
+  * guard non-string edition and align bundle messages ([bc65624](https://github.com/forcedotcom/sfdx-core/commit/bc65624743146df0e85411eb2af710e3331680e3))
+
 ## [6.5.2](https://github.com/jayree/sfdx-plugin-manifest/compare/6.5.1...6.5.2) (2026-12-10)
 
 

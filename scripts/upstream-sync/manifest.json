@@ -4,7 +4,7 @@
     "mode": "watch",
     "url": "https://raw.githubusercontent.com/forcedotcom/source-deploy-retrieve/main/src/resolve/treeContainers.ts",
     "target": "scripts/upstream-sync/snapshots/sdr-tree-containers-watch.source",
-    "sha256": "8eff1f6eae67e43d9e506f4426c2a4b929bd93e0ea874f4524995a5b9bd4bb38"
+    "sha256": "bf37aad94b6e2d9198144688619cda1b8fdecae6b61a72620ae1ed0c07558d59"
   },
   {
     "name": "source-tracking-component-set-array",
