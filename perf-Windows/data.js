@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798056500877,
+  "lastUpdate": 1798056917801,
   "repoUrl": "https://github.com/jayree/sfdx-plugin-manifest",
   "entries": {
     "Benchmark": [
@@ -76781,6 +76781,75 @@ window.BENCHMARK_DATA = {
           {
             "name": "worktree-new-content-win32",
             "value": 2500,
+            "unit": "ms"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "jayree.git@icloud.com",
+            "name": "jayree",
+            "username": "jayree"
+          },
+          "committer": {
+            "email": "jayree.git@icloud.com",
+            "name": "jayree",
+            "username": "jayree"
+          },
+          "distinct": true,
+          "id": "8f66487afe48423365c341f64cdb9da76d22b9da",
+          "message": "test: do not fail when Windows locks the temp directory\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+          "timestamp": "2026-12-23T21:06:43+01:00",
+          "tree_id": "551a50651b172b29d836ba58635558e2375d102e",
+          "url": "https://github.com/jayree/sfdx-plugin-manifest/commit/8f66487afe48423365c341f64cdb9da76d22b9da"
+        },
+        "date": 1798056906248,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "eda-ComponentSetExtra-win32",
+            "value": 2309,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-GitDiffResolver-win32",
+            "value": 1455,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-VirtualTreeContainerExtra-win32",
+            "value": 225,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-GitRepo-win32",
+            "value": 328,
+            "unit": "ms"
+          },
+          {
+            "name": "worktree-commits-win32",
+            "value": 501,
+            "unit": "ms"
+          },
+          {
+            "name": "worktree-unchanged-first-run-win32",
+            "value": 2670,
+            "unit": "ms"
+          },
+          {
+            "name": "worktree-unchanged-second-run-win32",
+            "value": 1165,
+            "unit": "ms"
+          },
+          {
+            "name": "worktree-new-timestamps-win32",
+            "value": 2569,
+            "unit": "ms"
+          },
+          {
+            "name": "worktree-new-content-win32",
+            "value": 2628,
             "unit": "ms"
           }
         ]
