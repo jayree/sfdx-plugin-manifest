@@ -106,11 +106,24 @@ describe('statusMatrix', () => {
       await fs.writeFile(join(dir, normalized), 'normalized\r\n');
       await fs.utimes(join(dir, preserved), 946_684_800, 946_684_800);
 
-      const rows = await statusMatrix({ fs, dir });
+      const readObjects: string[] = [];
+      const recordingFs = {
+        ...fs,
+        readFile: (async (...args: Parameters<typeof fs.readFile>) => {
+          const match = /objects[\\/](\w{2})[\\/](\w{38})$/.exec(args[0] as string);
+          if (match) readObjects.push(match[1] + match[2]);
+          return fs.readFile(...args);
+        }) as typeof fs.readFile,
+      };
+      const rows = await statusMatrix({ fs: recordingFs, dir });
       assert.deepEqual(rows, [
         [normalized, 1, 1, 1],
         [preserved, 1, 1, 1],
       ]);
+      // Reading the blob of every unchanged CRLF file made large projects slow on Windows.
+      const oidOf = async (content: string): Promise<string> => (await git.hashBlob({ object: content })).oid;
+      assert.equal(readObjects.includes(await oidOf(lfContent)), false);
+      assert.equal(readObjects.includes(await oidOf(crlfContent)), true);
     } finally {
       await fs.rm(dir, { recursive: true, force: true });
     }

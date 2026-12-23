@@ -1,5 +1,5 @@
 diff --git a/node_modules/isomorphic-git/index.cjs b/node_modules/isomorphic-git/index.cjs
-index 56daba6..e63f9d2 100644
+index 56daba6..f69cbea 100644
 --- a/node_modules/isomorphic-git/index.cjs
 +++ b/node_modules/isomorphic-git/index.cjs
 @@ -10,6 +10,7 @@ var cleanGitRef = _interopDefault(require('clean-git-ref'));
@@ -120,7 +120,7 @@ index 56daba6..e63f9d2 100644
          type = 'special';
        }
        entry._type = type;
-@@ -5770,7 +5788,8 @@ class GitWalkerFs {
+@@ -5770,14 +5788,15 @@ class GitWalkerFs {
          entry._content = undefined;
        } else {
          let content;
@@ -130,6 +130,14 @@ index 56daba6..e63f9d2 100644
            content = await fs.readlink(`${dir}/${entry._fullpath}`);
          } else {
            const config = await this._getGitConfig(fs, gitdir);
+           const autocrlf = await config.get('core.autocrlf');
+           content = await fs.read(`${dir}/${entry._fullpath}`, {
+             autocrlf,
+-            hasCrlfInIndex: () => this._hasCrlfInIndex(entry),
++            hasCrlfInIndex: converted => this._hasCrlfInIndex(entry, converted),
+           });
+         }
+         // workaround for a BrowserFS edge case
 @@ -5800,17 +5819,17 @@ class GitWalkerFs {
        const { fs, gitdir, cache } = this;
        let oid;
@@ -268,7 +276,13 @@ index 56daba6..e63f9d2 100644
    }
  
    // `changed` is true if the file's stats differ from its index entry.
-@@ -5930,7 +5999,7 @@ class GitWalkerFs {
+@@ -5925,18 +5994,26 @@ class GitWalkerFs {
+     return { stats, trustMode, changed }
+   }
+ 
+-  async _hasCrlfInIndex(entry) {
++  async _hasCrlfInIndex(entry, converted) {
+     const { fs, gitdir, cache } = this;
      let stage = entry._stage;
      if (stage === undefined && !this.flushed) {
        // Same index as `_cleanOid`, so content and oid agree
@@ -277,7 +291,21 @@ index 56daba6..e63f9d2 100644
      } else if (stage === undefined) {
        stage = await GitIndexManager.acquire({ fs, gitdir, cache }, index =>
          index.entriesMap.get(entry._fullpath)
-@@ -6266,6 +6335,44 @@ function isFunction(obj) {
+       );
+     }
+     entry._stage = stage || null;
++    // `converted` has no CRLF, so neither has the blob if the oids match. This
++    // saves reading the blob of every unchanged file.
++    if (stage && stage.flags.stage === 0) {
++      const oid = await shasum(
++        GitObject.wrap({ type: 'blob', object: converted })
++      );
++      if (oid === stage.oid) return false
++    }
+     return hasCrlfInIndex({ fs, cache, gitdir, entry: stage })
+   }
+ 
+@@ -6266,6 +6343,44 @@ function isFunction(obj) {
    return typeof obj === 'function'
  }
  
@@ -322,7 +350,7 @@ index 56daba6..e63f9d2 100644
  // React Native file systems on iOS report a missing file with codes like
  // ENSCOCOAERRORDOMAIN260 instead of ENOENT.
  function isNotFoundError(err) {
-@@ -6314,6 +6421,8 @@ function bindFs(target, fs) {
+@@ -6314,6 +6429,8 @@ function bindFs(target, fs) {
      }
    }
  
@@ -331,7 +359,16 @@ index 56daba6..e63f9d2 100644
    // Handle the special cases of `rm` and `cp`
    if (isPromiseFs(fs)) {
      if (fs.cp) target._cp = fs.cp.bind(fs);
-@@ -18385,14 +18494,12 @@ async function status({
+@@ -6401,7 +6518,7 @@ class FileSystem {
+         // already has CRLF, so that it does not show as modified forever.
+         if (
+           converted !== buffer &&
+-          !(options.hasCrlfInIndex && (await options.hasCrlfInIndex()))
++          !(options.hasCrlfInIndex && (await options.hasCrlfInIndex(converted)))
+         ) {
+           buffer = Buffer.from(converted);
+         }
+@@ -18385,14 +18502,12 @@ async function status({
        tree: headTree,
        path: filepath,
      });
@@ -351,7 +388,7 @@ index 56daba6..e63f9d2 100644
      );
      // .gitignore governs untracked files. A file in HEAD or in the index is
      // tracked, so canonical git keeps reporting its real state, and
-@@ -18425,54 +18532,65 @@ async function status({
+@@ -18425,54 +18540,65 @@ async function status({
  
      const getWorkdirOid = async () => {
        // With no mode from the file system there is none to compare.
