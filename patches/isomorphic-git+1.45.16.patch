@@ -1,5 +1,5 @@
 diff --git a/node_modules/isomorphic-git/index.cjs b/node_modules/isomorphic-git/index.cjs
-index 56daba6..e46a89c 100644
+index 56daba6..e63f9d2 100644
 --- a/node_modules/isomorphic-git/index.cjs
 +++ b/node_modules/isomorphic-git/index.cjs
 @@ -10,6 +10,7 @@ var cleanGitRef = _interopDefault(require('clean-git-ref'));
@@ -82,7 +82,27 @@ index 56daba6..e46a89c 100644
        } catch (err) {
          // A failed closure may already have mutated the in-memory index. Drop
          // it so the next acquire reloads the unchanged index from disk, rather
-@@ -5685,6 +5695,7 @@ class GitWalkerFs {
+@@ -5659,6 +5669,9 @@ async function hasCrlfInIndex({ fs, cache, gitdir, entry }) {
+   }
+ }
+ 
++// Bounds memory: each file being hashed is held in full.
++const MAX_PARALLEL_HASHES = 8;
++
+ // A function, not a constant: reading `process` at load time stops tree-shaking
+ function trustino() {
+   return typeof process !== 'undefined' ? !(process.platform === 'win32') : true
+@@ -5678,6 +5691,9 @@ class GitWalkerFs {
+ 
+     this.configPromise = null;
+     this.indexPromise = null;
++    this.hashing = 0;
++    this.hashWaiters = [];
++    this.nextHashWaiter = 0;
+     const walker = this;
+     this.ConstructEntry = class WorkdirEntry {
+       constructor(fullpath) {
+@@ -5685,6 +5701,7 @@ class GitWalkerFs {
          this._type = false;
          this._mode = false;
          this._modeUnknown = false;
@@ -90,7 +110,7 @@ index 56daba6..e46a89c 100644
          this._stat = false;
          this._content = false;
          this._oid = false;
-@@ -5745,7 +5756,8 @@ class GitWalkerFs {
+@@ -5745,7 +5762,8 @@ class GitWalkerFs {
          )
        }
        let type = stat.isDirectory() ? 'tree' : 'blob';
@@ -100,7 +120,7 @@ index 56daba6..e46a89c 100644
          type = 'special';
        }
        entry._type = type;
-@@ -5770,7 +5782,8 @@ class GitWalkerFs {
+@@ -5770,7 +5788,8 @@ class GitWalkerFs {
          entry._content = undefined;
        } else {
          let content;
@@ -110,12 +130,15 @@ index 56daba6..e46a89c 100644
            content = await fs.readlink(`${dir}/${entry._fullpath}`);
          } else {
            const config = await this._getGitConfig(fs, gitdir);
-@@ -5802,14 +5815,14 @@ class GitWalkerFs {
+@@ -5800,17 +5819,17 @@ class GitWalkerFs {
+       const { fs, gitdir, cache } = this;
+       let oid;
        // See if we can use the SHA1 hash in the index.
-       await GitIndexManager.acquire(
+-      await GitIndexManager.acquire(
++      await self._acquireWalkIndex(
          { fs, gitdir, cache },
 -        async function (index) {
-+        async function (index, isRacyTimestamp) {
++        async function (index, isRacyTimestamp, locked) {
            const stage = index.entriesMap.get(entry._fullpath);
            const { stats, trustMode, changed } = await self._checkStats(
              entry,
@@ -123,19 +146,46 @@ index 56daba6..e46a89c 100644
            );
            const stale = entry._stage !== undefined && entry._stage !== stage;
 -          if (changed || stale) {
+-            // `content` cannot take the index lock while it is held here
 +          if (changed || stale || isRacyTimestamp(stage)) {
-             // `content` cannot take the index lock while it is held here
++            // `content` must not take the index lock: it may be held here
              if (!stale) entry._stage = stage || null;
              const content = await entry.content();
-@@ -5844,6 +5857,7 @@ class GitWalkerFs {
+             if (content === undefined) {
+@@ -5837,14 +5856,31 @@ class GitWalkerFs {
+                 // A refresh renews the cached stats of an unchanged file,
+                 // never its mode.
+                 const refreshedStats = { ...stats, mode: stage.mode };
+-                if (self.flushed) {
++                if (locked) {
+                   // The walk is finished and `flush` already ran, so write
+                   // it right away.
+                   index.insert({
                      filepath: entry._fullpath,
                      stats: refreshedStats,
                      oid,
 +                    assumeValid: stage.flags.assumeValid,
                    });
++                } else if (self.flushed) {
++                  // The walk ended while this file was hashed without the
++                  // lock, so take it now.
++                  await GitIndexManager.acquire(
++                    { fs, gitdir, cache },
++                    index => {
++                      if (index.entriesMap.get(entry._fullpath) !== stage)
++                        return
++                      index.insert({
++                        filepath: entry._fullpath,
++                        stats: refreshedStats,
++                        oid,
++                        assumeValid: stage.flags.assumeValid,
++                      });
++                    }
++                  );
                  } else {
                    // Queue the refresh so `flush` can write all of them to the
-@@ -5883,7 +5897,12 @@ class GitWalkerFs {
+                   // index in one go when the walk is finished.
+@@ -5883,34 +5919,67 @@ class GitWalkerFs {
        for (const { filepath, stage, stats, oid } of refreshQueue) {
          // Only refresh entries that are still the ones we looked at.
          if (index.entriesMap.get(filepath) !== stage) continue
@@ -149,7 +199,26 @@ index 56daba6..e46a89c 100644
        }
      });
    }
-@@ -5895,7 +5914,10 @@ class GitWalkerFs {
+ 
+-  // Until `flush` the walk only reads the index, so it reads one copy
+-  // without the lock.
+-  async _indexSnapshot() {
++  // Until `flush` the walk only reads the index, so check clean files
++  // against one copy without the lock. Returns false for any other file.
++  async _cleanOid(entry) {
++    const { entriesMap, isRacyTimestamp } = await this._walkIndex();
++    const stage = entriesMap.get(entry._fullpath);
++    if (!stage) return false
++    if (entry._stage !== undefined && entry._stage !== stage) return false
++    const { changed } = await this._checkStats(entry, stage);
++    if (changed || isRacyTimestamp(stage)) return false
++    // So `content` uses the same index entry as this oid
++    entry._stage = stage;
++    return stage.oid
++  }
++
++  _walkIndex() {
+     const { fs, gitdir, cache } = this;
      if (!this.indexPromise) {
        this.indexPromise = GitIndexManager.acquire(
          { fs, gitdir, cache },
@@ -161,22 +230,54 @@ index 56daba6..e46a89c 100644
        );
      }
      return this.indexPromise
-@@ -5903,11 +5925,12 @@ class GitWalkerFs {
+   }
  
-   // Check clean files against the snapshot. Returns false for any other file.
-   async _cleanOid(entry) {
+-  // Check clean files against the snapshot. Returns false for any other file.
+-  async _cleanOid(entry) {
 -    const stage = (await this._indexSnapshot()).entriesMap.get(entry._fullpath);
-+    const { entriesMap, isRacyTimestamp } = await this._indexSnapshot();
-+    const stage = entriesMap.get(entry._fullpath);
-     if (!stage) return false
-     if (entry._stage !== undefined && entry._stage !== stage) return false
-     const { changed } = await this._checkStats(entry, stage);
+-    if (!stage) return false
+-    if (entry._stage !== undefined && entry._stage !== stage) return false
+-    const { changed } = await this._checkStats(entry, stage);
 -    if (changed) return false
-+    if (changed || isRacyTimestamp(stage)) return false
-     // So `content` uses the same index entry as this oid
-     entry._stage = stage;
-     return stage.oid
-@@ -6266,6 +6289,44 @@ function isFunction(obj) {
+-    // So `content` uses the same index entry as this oid
+-    entry._stage = stage;
+-    return stage.oid
++  // Until `flush` the walk only reads the index, so changed files can use
++  // the walk's copy without the lock, at most `MAX_PARALLEL_HASHES` at a time.
++  // The limit is per walk, so it lives here, not in a manager.
++  async _acquireWalkIndex(opts, closure) {
++    if (this.flushed) {
++      return GitIndexManager.acquire(opts, (index, isRacyTimestamp) =>
++        closure(index, isRacyTimestamp, true)
++      )
++    }
++    const index = await this._walkIndex();
++    if (this.hashing < MAX_PARALLEL_HASHES) this.hashing++;
++    else await new Promise(resolve => this.hashWaiters.push(resolve));
++    try {
++      return await closure(index, index.isRacyTimestamp, false)
++    } finally {
++      // Hand the slot to the next waiter, or free it. `shift` is slow on a
++      // long list.
++      const next = this.hashWaiters[this.nextHashWaiter];
++      if (next) {
++        this.hashWaiters[this.nextHashWaiter++] = undefined;
++        next();
++      } else this.hashing--;
++    }
+   }
+ 
+   // `changed` is true if the file's stats differ from its index entry.
+@@ -5930,7 +5999,7 @@ class GitWalkerFs {
+     let stage = entry._stage;
+     if (stage === undefined && !this.flushed) {
+       // Same index as `_cleanOid`, so content and oid agree
+-      stage = (await this._indexSnapshot()).entriesMap.get(entry._fullpath);
++      stage = (await this._walkIndex()).entriesMap.get(entry._fullpath);
+     } else if (stage === undefined) {
+       stage = await GitIndexManager.acquire({ fs, gitdir, cache }, index =>
+         index.entriesMap.get(entry._fullpath)
+@@ -6266,6 +6335,44 @@ function isFunction(obj) {
    return typeof obj === 'function'
  }
  
@@ -221,7 +322,7 @@ index 56daba6..e46a89c 100644
  // React Native file systems on iOS report a missing file with codes like
  // ENSCOCOAERRORDOMAIN260 instead of ENOENT.
  function isNotFoundError(err) {
-@@ -6314,6 +6375,8 @@ function bindFs(target, fs) {
+@@ -6314,6 +6421,8 @@ function bindFs(target, fs) {
      }
    }
  
@@ -230,7 +331,7 @@ index 56daba6..e46a89c 100644
    // Handle the special cases of `rm` and `cp`
    if (isPromiseFs(fs)) {
      if (fs.cp) target._cp = fs.cp.bind(fs);
-@@ -18385,14 +18448,12 @@ async function status({
+@@ -18385,14 +18494,12 @@ async function status({
        tree: headTree,
        path: filepath,
      });
@@ -250,7 +351,7 @@ index 56daba6..e46a89c 100644
      );
      // .gitignore governs untracked files. A file in HEAD or in the index is
      // tracked, so canonical git keeps reporting its real state, and
-@@ -18425,54 +18486,65 @@ async function status({
+@@ -18425,54 +18532,65 @@ async function status({
  
      const getWorkdirOid = async () => {
        // With no mode from the file system there is none to compare.
