@@ -20,10 +20,9 @@
  * PERF_COMPONENTS  number of Apex classes, two files each (default 100, a quick functional check)
  * PERF_SAMPLES     measurements per scenario, the median is reported (default 1)
  * PERF_BASELINE    path of another installed checkout to compare with, measured alternately on the same machine
- * PERF_RECORD      set to append the results to output.json
  */
 import { execFile, execFileSync } from 'node:child_process';
-import { appendFile, copyFile, mkdir, mkdtemp, readFile, realpath, rm, utimes, writeFile } from 'node:fs/promises';
+import { appendFile, copyFile, mkdir, mkdtemp, realpath, rm, utimes, writeFile } from 'node:fs/promises';
 import { EOL, tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -195,16 +194,9 @@ describe('working tree status of a large project', () => {
       // eslint-disable-next-line no-console
       console.log(report);
 
-      if (process.env.PERF_RECORD) {
-        if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, report);
-        const output = fileURLToPath(new URL('./output.json', import.meta.url));
-        const existing = JSON.parse(await readFile(output, 'utf8').catch(() => '[]')) as unknown[];
-        const results = rows.map(({ scenario, current }) => ({
-          name: `worktree-${scenario}-${process.platform}`,
-          value: current.ms,
-          unit: 'ms',
-        }));
-        await writeFile(output, JSON.stringify([...existing, ...results], null, 2));
+      // Not stored for github-action-benchmark. It compares with the previous run, whose runner may be twice as fast.
+      if (process.env.PERF_BASELINE && process.env.GITHUB_STEP_SUMMARY) {
+        await appendFile(process.env.GITHUB_STEP_SUMMARY, report);
       }
     } finally {
       if (dir) await rm(join(dir, '..'), { recursive: true, force: true, maxRetries: 5 });
