@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798049362370,
+  "lastUpdate": 1798056124837,
   "repoUrl": "https://github.com/jayree/sfdx-plugin-manifest",
   "entries": {
     "Benchmark": [
@@ -76643,6 +76643,75 @@ window.BENCHMARK_DATA = {
           {
             "name": "eda-GitRepo-win32",
             "value": 211,
+            "unit": "ms"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "jayree.git@icloud.com",
+            "name": "jayree",
+            "username": "jayree"
+          },
+          "committer": {
+            "email": "jayree.git@icloud.com",
+            "name": "jayree",
+            "username": "jayree"
+          },
+          "distinct": true,
+          "id": "510015bd53df867ac160839fe9b78bc8284e94e7",
+          "message": "fix(deps): skip reading blobs of unchanged CRLF files\n\nSince 1.45.2 isomorphic-git reads the blob from the index for every CRLF file\nwhen core.autocrlf is set. Compare the hash of the converted content first. If\nit matches the index entry, the blob cannot contain CRLF.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+          "timestamp": "2026-12-23T20:53:55+01:00",
+          "tree_id": "8b39c6a5bfb6d5ec20548aadbb775818f198c6a3",
+          "url": "https://github.com/jayree/sfdx-plugin-manifest/commit/510015bd53df867ac160839fe9b78bc8284e94e7"
+        },
+        "date": 1798056110894,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "eda-ComponentSetExtra-win32",
+            "value": 3129,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-GitDiffResolver-win32",
+            "value": 1932,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-VirtualTreeContainerExtra-win32",
+            "value": 229,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-GitRepo-win32",
+            "value": 341,
+            "unit": "ms"
+          },
+          {
+            "name": "worktree-commits-win32",
+            "value": 643,
+            "unit": "ms"
+          },
+          {
+            "name": "worktree-unchanged-first-run-win32",
+            "value": 1567,
+            "unit": "ms"
+          },
+          {
+            "name": "worktree-unchanged-second-run-win32",
+            "value": 1059,
+            "unit": "ms"
+          },
+          {
+            "name": "worktree-new-timestamps-win32",
+            "value": 2700,
+            "unit": "ms"
+          },
+          {
+            "name": "worktree-new-content-win32",
+            "value": 4269,
             "unit": "ms"
           }
         ]
