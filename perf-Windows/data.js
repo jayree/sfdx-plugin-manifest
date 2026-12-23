@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798048468733,
+  "lastUpdate": 1798048772681,
   "repoUrl": "https://github.com/jayree/sfdx-plugin-manifest",
   "entries": {
     "Benchmark": [
@@ -76555,6 +76555,50 @@ window.BENCHMARK_DATA = {
           {
             "name": "eda-GitRepo-win32",
             "value": 280,
+            "unit": "ms"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "jayree.git@icloud.com",
+            "name": "jayree",
+            "username": "jayree"
+          },
+          "committer": {
+            "email": "jayree.git@icloud.com",
+            "name": "jayree",
+            "username": "jayree"
+          },
+          "distinct": true,
+          "id": "716e5e6c7355681ed1d4d2f814dec75de93a00a8",
+          "message": "Merge remote-tracking branch 'origin/main' into dependabot-npm_and_yarn-isomorphic-git-1.45.7",
+          "timestamp": "2026-12-23T18:55:43+01:00",
+          "tree_id": "154ca9211f7a3ce6ade58a4e2d5f9493d7256839",
+          "url": "https://github.com/jayree/sfdx-plugin-manifest/commit/716e5e6c7355681ed1d4d2f814dec75de93a00a8"
+        },
+        "date": 1798048759975,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "eda-ComponentSetExtra-win32",
+            "value": 2280,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-GitDiffResolver-win32",
+            "value": 1352,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-VirtualTreeContainerExtra-win32",
+            "value": 159,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-GitRepo-win32",
+            "value": 265,
             "unit": "ms"
           }
         ]
