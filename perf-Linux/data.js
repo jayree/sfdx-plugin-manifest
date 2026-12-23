@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798059059018,
+  "lastUpdate": 1798059604843,
   "repoUrl": "https://github.com/jayree/sfdx-plugin-manifest",
   "entries": {
     "Benchmark": [
@@ -77013,6 +77013,75 @@ window.BENCHMARK_DATA = {
           {
             "name": "worktree-new-content-linux",
             "value": 676,
+            "unit": "ms"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "jayree.git@icloud.com",
+            "name": "jayree",
+            "username": "jayree"
+          },
+          "committer": {
+            "email": "jayree.git@icloud.com",
+            "name": "jayree",
+            "username": "jayree"
+          },
+          "distinct": true,
+          "id": "3ad75b1e4e557f47878fe06f9437eb9e4e783d4a",
+          "message": "fix(deps): bump isomorphic-git from 1.44.19 to 1.45.16\n\nPlain upgrade without local patches, to compare its performance with main and\nwith the patched version in #2610.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+          "timestamp": "2026-12-23T21:48:13+01:00",
+          "tree_id": "61ef3b1ea7a19e3e0dc9b6ec0da59e291a476dfa",
+          "url": "https://github.com/jayree/sfdx-plugin-manifest/commit/3ad75b1e4e557f47878fe06f9437eb9e4e783d4a"
+        },
+        "date": 1798059592413,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "eda-ComponentSetExtra-linux",
+            "value": 1895,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-GitDiffResolver-linux",
+            "value": 1025,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-VirtualTreeContainerExtra-linux",
+            "value": 160,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-GitRepo-linux",
+            "value": 266,
+            "unit": "ms"
+          },
+          {
+            "name": "worktree-commits-linux",
+            "value": 545,
+            "unit": "ms"
+          },
+          {
+            "name": "worktree-unchanged-first-run-linux",
+            "value": 2636,
+            "unit": "ms"
+          },
+          {
+            "name": "worktree-unchanged-second-run-linux",
+            "value": 890,
+            "unit": "ms"
+          },
+          {
+            "name": "worktree-new-timestamps-linux",
+            "value": 2639,
+            "unit": "ms"
+          },
+          {
+            "name": "worktree-new-content-linux",
+            "value": 2636,
             "unit": "ms"
           }
         ]
