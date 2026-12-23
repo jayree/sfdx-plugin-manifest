@@ -6000,10 +6000,10 @@ isexe@^2.0.0:
   resolved "https://registry.yarnpkg.com/isexe/-/isexe-2.0.0.tgz#e8fbf374dc556ff8947a10dcb0572d633f2cfa10"
   integrity sha512-RHxMLp9lnKHGHRng9QFhRCMbYAcVpn69smSGcq3f36xjgVVWThj4qqLbTLlq7Ssj8B+fIQ1EuCEGI2lKsyQeIw==
 
-isomorphic-git@1.45.7:
-  version "1.45.7"
-  resolved "https://registry.yarnpkg.com/isomorphic-git/-/isomorphic-git-1.45.7.tgz#cd8c076f93e634172e73be687acdc311bf7e774c"
-  integrity sha512-T8wSZn4UlwWpzpJ5u+MPBoIII954toldZnaFhh/qiUWdaEFCgt5KrgV7orqQ9pKDX6jGcvghS/a+8Ig921DAtw==
+isomorphic-git@1.45.16:
+  version "1.45.16"
+  resolved "https://registry.yarnpkg.com/isomorphic-git/-/isomorphic-git-1.45.16.tgz#381465600782da6998a9a4f9588b11f9042e4c6f"
+  integrity sha512-+GyfWVBmUmaO0Bf8xneG1NL7G1y7rFw2wmNjTZogHBMJwafZjyo0W7WiGx1JCHZG0yzEi51mYxItp9au9Q4Iew==
   dependencies:
     async-lock "^1.4.1"
     clean-git-ref "^2.0.1"

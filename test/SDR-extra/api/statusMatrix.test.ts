@@ -15,6 +15,7 @@
  */
 /// <reference types="node" />
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import fs, { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -110,6 +111,33 @@ describe('statusMatrix', () => {
         [normalized, 1, 1, 1],
         [preserved, 1, 1, 1],
       ]);
+    } finally {
+      await fs.rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('keeps the assume-unchanged flag when refreshing index stats', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'sfdx-plugin-manifest-status-matrix-'));
+    const filepath = 'tracked.txt';
+    const runGit = (...args: string[]): string => execFileSync('git', args, { cwd: dir, encoding: 'utf8' });
+
+    try {
+      await git.init({ fs, dir });
+      await fs.writeFile(join(dir, filepath), 'content\n');
+      await git.add({ fs, dir, filepath });
+      await git.commit({
+        fs,
+        dir,
+        author: { name: 'Unit Test', email: 'unit@example.com' },
+        message: 'initial commit',
+      });
+      runGit('update-index', '--assume-unchanged', filepath);
+      await fs.utimes(join(dir, filepath), 946_684_800, 946_684_800);
+
+      assert.deepEqual(await statusMatrix({ fs, dir }), [[filepath, 1, 1, 1]]);
+      // The refreshed mtime proves that the index entry was rewritten.
+      assert.match(runGit('ls-files', '--debug', filepath), /mtime: 946684800:0/);
+      assert.equal(runGit('ls-files', '-v', filepath), `h ${filepath}\n`);
     } finally {
       await fs.rm(dir, { recursive: true, force: true });
     }
