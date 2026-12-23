@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798056124837,
+  "lastUpdate": 1798056500877,
   "repoUrl": "https://github.com/jayree/sfdx-plugin-manifest",
   "entries": {
     "Benchmark": [
@@ -76712,6 +76712,75 @@ window.BENCHMARK_DATA = {
           {
             "name": "worktree-new-content-win32",
             "value": 4269,
+            "unit": "ms"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "jayree.git@icloud.com",
+            "name": "jayree",
+            "username": "jayree"
+          },
+          "committer": {
+            "email": "jayree.git@icloud.com",
+            "name": "jayree",
+            "username": "jayree"
+          },
+          "distinct": true,
+          "id": "c55b1300e7674eebc935dfa08ea111997d7c6089",
+          "message": "test: run the packed and installed plugin\n\nInstall the tarball with the Salesforce CLI and run the installed command. Also\naccept either ref in the \"wrong multi ref\" test, because both are resolved in\nparallel.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+          "timestamp": "2026-12-23T20:55:30+01:00",
+          "tree_id": "81690c8e58361ab91ec176d8adeca943dd99cb22",
+          "url": "https://github.com/jayree/sfdx-plugin-manifest/commit/c55b1300e7674eebc935dfa08ea111997d7c6089"
+        },
+        "date": 1798056482485,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "eda-ComponentSetExtra-win32",
+            "value": 2292,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-GitDiffResolver-win32",
+            "value": 1434,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-VirtualTreeContainerExtra-win32",
+            "value": 211,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-GitRepo-win32",
+            "value": 293,
+            "unit": "ms"
+          },
+          {
+            "name": "worktree-commits-win32",
+            "value": 479,
+            "unit": "ms"
+          },
+          {
+            "name": "worktree-unchanged-first-run-win32",
+            "value": 2496,
+            "unit": "ms"
+          },
+          {
+            "name": "worktree-unchanged-second-run-win32",
+            "value": 1112,
+            "unit": "ms"
+          },
+          {
+            "name": "worktree-new-timestamps-win32",
+            "value": 2516,
+            "unit": "ms"
+          },
+          {
+            "name": "worktree-new-content-win32",
+            "value": 2500,
             "unit": "ms"
           }
         ]
