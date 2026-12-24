@@ -15,26 +15,29 @@
  */
 /*
  * Packs the plugin, installs the tarball with the Salesforce CLI and runs the installed commands. The other NUTs run
- * the sources, so they cannot notice missing files in the published package.
+ * the sources, so they cannot notice missing files or an unpatched dependency in the published package.
  *
  * Needs `sf` on the PATH, and a compiled `lib`. The CLI directories are temporary, an installed plugin is not touched.
  */
 import { execFileSync, execSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, realpath, rm, stat, utimes, writeFile } from 'node:fs/promises';
 import { tmpdir, userInfo } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect } from 'chai';
 import { after, before, describe, it } from 'mocha';
 
-type PackResult = { filename: string };
+type PackResult = { filename: string; size: number; files: Array<{ path: string }> };
 
 const root = fileURLToPath(new URL('../../..', import.meta.url));
+const pluginName = '@jayree/sfdx-plugin-manifest';
 
 describe('installed package', () => {
   let tmp: string;
   let project: string;
+  let pluginDir: string;
+  let pack: PackResult;
   let env: NodeJS.ProcessEnv;
 
   // `npm` and `sf` are .cmd files on Windows, which need a shell.
@@ -81,13 +84,14 @@ describe('installed package', () => {
     // Without the scripts, because `postpack` deletes `lib` while other tests may use it.
     const packed = JSON.parse(run(`npm pack --ignore-scripts --json --pack-destination "${tmp}"`, root)) as
       PackResult[] | Record<string, PackResult>;
-    const [pack] = Object.values(packed);
+    [pack] = Object.values(packed);
     const tarball = join(tmp, pack.filename.replace('@', '').replace('/', '-'));
     const url = `file:${tarball.replaceAll('\\', '/')}`;
     // The tarball is not signed, and the CLI would ask for confirmation.
     await writeFile(join(tmp, 'config', 'unsignedPluginAllowList.json'), JSON.stringify([url]));
     // Not started in `tmp`, because a remaining background process of the CLI would lock it on Windows.
     run(`sf plugins install "${url}"`, root);
+    pluginDir = join(tmp, 'data', 'node_modules', ...pluginName.split('/'));
 
     project = join(tmp, 'project');
     await mkdir(join(project, 'force-app/main/default/classes'), { recursive: true });
@@ -118,6 +122,29 @@ describe('installed package', () => {
     }
   });
 
+  it('packs only the needed files of the bundled dependencies', () => {
+    const files = pack.files.map(({ path }) => path);
+    expect(files).to.include.members([
+      'lib/index.js',
+      'messages/gitdiff.md',
+      'node_modules/isomorphic-git/index.cjs',
+      'node_modules/pako/index.js',
+    ]);
+    expect(
+      files.filter((file) => /^node_modules\/(isomorphic-git|pako)\/.*(\.map|\.umd\.min\.js|dist\/.*)$/.test(file)),
+    ).to.deep.equal([]);
+    expect(pack.size, 'tarball size').to.be.lessThan(1_000_000);
+  });
+
+  it('installs the patched isomorphic-git', async () => {
+    const file = join('node_modules', 'isomorphic-git', 'index.cjs');
+    const [installed, patched] = await Promise.all([
+      readFile(join(pluginDir, file), 'utf8'),
+      readFile(join(root, file), 'utf8'),
+    ]);
+    expect(installed === patched, 'installed isomorphic-git differs from the patched one').to.equal(true);
+  });
+
   it('creates the manifests for two commits', async () => {
     const { manifest, destructive } = await diff('commits', 'HEAD~1', 'HEAD');
     expect(manifest).to.include('<members>Changed</members>').and.not.include('Unchanged');
@@ -131,5 +158,16 @@ describe('installed package', () => {
     expect(manifest).to.include('<members>Added</members>').and.include('<members>Changed</members>');
     expect(manifest).to.not.include('Unchanged');
     expect(destructive).to.equal('');
+  });
+
+  it('runs with the patched index refresh', async () => {
+    const file = classFile('Unchanged');
+    git('update-index', '--assume-unchanged', file);
+    await utimes(join(project, file), 946_684_800, 946_684_800);
+    await diff('refresh', 'HEAD');
+    expect((await stat(join(project, file))).mtimeMs).to.equal(946_684_800_000);
+    // The new timestamp proves that the entry was rewritten, unpatched versions drop the flag then.
+    expect(git('ls-files', '--debug', file)).to.match(/mtime: 946684800:0/);
+    expect(git('ls-files', '-v', file)).to.equal(`h ${file}\n`);
   });
 });

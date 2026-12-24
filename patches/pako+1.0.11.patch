@@ -1,0 +1,12 @@
+diff --git a/node_modules/pako/package.json b/node_modules/pako/package.json
+index 7aaade8..ff7a875 100644
+--- a/node_modules/pako/package.json
++++ b/node_modules/pako/package.json
+@@ -19,7 +19,6 @@
+   ],
+   "files": [
+     "index.js",
+-    "dist/",
+     "lib/"
+   ],
+   "license": "(MIT AND Zlib)",

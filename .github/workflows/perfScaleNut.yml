@@ -48,7 +48,6 @@ jobs:
           PERF_COMPONENTS: 5000
           PERF_SAMPLES: 5
           PERF_BASELINE: baseline
-          PERF_RECORD: true
 
       # Run `github-action-benchmark` action
       - name: Store benchmark result

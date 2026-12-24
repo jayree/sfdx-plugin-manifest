@@ -1,0 +1,505 @@
+diff --git a/node_modules/isomorphic-git/index.cjs b/node_modules/isomorphic-git/index.cjs
+index 56daba6..f69cbea 100644
+--- a/node_modules/isomorphic-git/index.cjs
++++ b/node_modules/isomorphic-git/index.cjs
+@@ -10,6 +10,7 @@ var cleanGitRef = _interopDefault(require('clean-git-ref'));
+ var crc32 = _interopDefault(require('crc-32'));
+ var pako = _interopDefault(require('pako'));
+ var pify = _interopDefault(require('pify'));
++var fs = _interopDefault(require('fs'));
+ var ignore = _interopDefault(require('ignore'));
+ var diff3Merge = _interopDefault(require('diff3'));
+ 
+@@ -899,7 +900,7 @@ class GitIndex {
+     }
+   }
+ 
+-  insert({ filepath, stats, oid, stage = 0 }) {
++  insert({ filepath, stats, oid, stage = 0, assumeValid = false }) {
+     const statsGiven = Boolean(stats);
+     if (!stats) {
+       stats = {
+@@ -956,7 +957,7 @@ class GitIndex {
+       path: filepath,
+       oid,
+       flags: {
+-        assumeValid: false,
++        assumeValid,
+         extended: false,
+         stage,
+         nameLength: bfilepath.length < 0xfff ? bfilepath.length : 0xfff,
+@@ -1163,16 +1164,22 @@ async function isIndexStale(fs, filepath, cache) {
+ 
+   const currStats = await fs.lstat(filepath);
+   if (currStats === null) return false
+-  if (compareStats(savedStats, currStats)) return true
+-  // compareStats only looks at whole seconds, but the index is often rewritten
+-  // in the same second with the same size (an entry got a new oid). Both stats
+-  // come from the same fs, so compare the full timestamps too.
+-  const saved = normalizeStats(savedStats);
+-  const curr = normalizeStats(currStats);
+-  return (
+-    saved.mtimeNanoseconds !== curr.mtimeNanoseconds ||
+-    saved.ctimeNanoseconds !== curr.ctimeNanoseconds
+-  )
++  return compareStats(savedStats, currStats)
++}
++
++// A file as new as the index may have changed without advancing its timestamp.
++function racyTimestampCheck(indexStat) {
++  let indexTimes;
++  return entry => {
++    if (!indexStat) return false
++    if (!indexTimes) indexTimes = normalizeStats(indexStat);
++    const { mtimeSeconds, mtimeNanoseconds } = indexTimes;
++    return (
++      entry.mtimeSeconds > mtimeSeconds ||
++      (entry.mtimeSeconds === mtimeSeconds &&
++        entry.mtimeNanoseconds >= mtimeNanoseconds)
++    )
++  }
+ }
+ 
+ class GitIndexManager {
+@@ -1184,7 +1191,7 @@ class GitIndexManager {
+    * @param {string} opts.gitdir - The path to the `.git` directory.
+    * @param {object} opts.cache - A shared cache object for storing index data.
+    * @param {boolean} [opts.allowUnmerged=true] - Whether to allow unmerged paths in the index.
+-   * @param {function(GitIndex): any} closure - A function to execute with the Git index.
++   * @param {function(GitIndex, function(Stat): boolean): any} closure - Receives the index and a check for racily clean timestamps.
+    * @returns {Promise<any>} The result of the closure function.
+    * @throws {UnmergedPathsError} If unmerged paths exist and `allowUnmerged` is `false`.
+    */
+@@ -1212,7 +1219,10 @@ class GitIndexManager {
+         throw new UnmergedPathsError(unmergedPaths)
+ 
+       try {
+-        result = await closure(index);
++        result = await closure(
++          index,
++          racyTimestampCheck(theIndexCache.stats.get(filepath))
++        );
+       } catch (err) {
+         // A failed closure may already have mutated the in-memory index. Drop
+         // it so the next acquire reloads the unchanged index from disk, rather
+@@ -5659,6 +5669,9 @@ async function hasCrlfInIndex({ fs, cache, gitdir, entry }) {
+   }
+ }
+ 
++// Bounds memory: each file being hashed is held in full.
++const MAX_PARALLEL_HASHES = 8;
++
+ // A function, not a constant: reading `process` at load time stops tree-shaking
+ function trustino() {
+   return typeof process !== 'undefined' ? !(process.platform === 'win32') : true
+@@ -5678,6 +5691,9 @@ class GitWalkerFs {
+ 
+     this.configPromise = null;
+     this.indexPromise = null;
++    this.hashing = 0;
++    this.hashWaiters = [];
++    this.nextHashWaiter = 0;
+     const walker = this;
+     this.ConstructEntry = class WorkdirEntry {
+       constructor(fullpath) {
+@@ -5685,6 +5701,7 @@ class GitWalkerFs {
+         this._type = false;
+         this._mode = false;
+         this._modeUnknown = false;
++        this._isSymbolicLink = false;
+         this._stat = false;
+         this._content = false;
+         this._oid = false;
+@@ -5745,7 +5762,8 @@ class GitWalkerFs {
+         )
+       }
+       let type = stat.isDirectory() ? 'tree' : 'blob';
+-      if (type === 'blob' && !stat.isFile() && !stat.isSymbolicLink()) {
++      entry._isSymbolicLink = stat.isSymbolicLink();
++      if (type === 'blob' && !stat.isFile() && !entry._isSymbolicLink) {
+         type = 'special';
+       }
+       entry._type = type;
+@@ -5770,14 +5788,15 @@ class GitWalkerFs {
+         entry._content = undefined;
+       } else {
+         let content;
+-        if ((await entry.mode()) >> 12 === 0b1010) {
++        // A missing file mode can normalize to a regular file even for a link.
++        if (entry._isSymbolicLink) {
+           content = await fs.readlink(`${dir}/${entry._fullpath}`);
+         } else {
+           const config = await this._getGitConfig(fs, gitdir);
+           const autocrlf = await config.get('core.autocrlf');
+           content = await fs.read(`${dir}/${entry._fullpath}`, {
+             autocrlf,
+-            hasCrlfInIndex: () => this._hasCrlfInIndex(entry),
++            hasCrlfInIndex: converted => this._hasCrlfInIndex(entry, converted),
+           });
+         }
+         // workaround for a BrowserFS edge case
+@@ -5800,17 +5819,17 @@ class GitWalkerFs {
+       const { fs, gitdir, cache } = this;
+       let oid;
+       // See if we can use the SHA1 hash in the index.
+-      await GitIndexManager.acquire(
++      await self._acquireWalkIndex(
+         { fs, gitdir, cache },
+-        async function (index) {
++        async function (index, isRacyTimestamp, locked) {
+           const stage = index.entriesMap.get(entry._fullpath);
+           const { stats, trustMode, changed } = await self._checkStats(
+             entry,
+             stage
+           );
+           const stale = entry._stage !== undefined && entry._stage !== stage;
+-          if (changed || stale) {
+-            // `content` cannot take the index lock while it is held here
++          if (changed || stale || isRacyTimestamp(stage)) {
++            // `content` must not take the index lock: it may be held here
+             if (!stale) entry._stage = stage || null;
+             const content = await entry.content();
+             if (content === undefined) {
+@@ -5837,14 +5856,31 @@ class GitWalkerFs {
+                 // A refresh renews the cached stats of an unchanged file,
+                 // never its mode.
+                 const refreshedStats = { ...stats, mode: stage.mode };
+-                if (self.flushed) {
++                if (locked) {
+                   // The walk is finished and `flush` already ran, so write
+                   // it right away.
+                   index.insert({
+                     filepath: entry._fullpath,
+                     stats: refreshedStats,
+                     oid,
++                    assumeValid: stage.flags.assumeValid,
+                   });
++                } else if (self.flushed) {
++                  // The walk ended while this file was hashed without the
++                  // lock, so take it now.
++                  await GitIndexManager.acquire(
++                    { fs, gitdir, cache },
++                    index => {
++                      if (index.entriesMap.get(entry._fullpath) !== stage)
++                        return
++                      index.insert({
++                        filepath: entry._fullpath,
++                        stats: refreshedStats,
++                        oid,
++                        assumeValid: stage.flags.assumeValid,
++                      });
++                    }
++                  );
+                 } else {
+                   // Queue the refresh so `flush` can write all of them to the
+                   // index in one go when the walk is finished.
+@@ -5883,34 +5919,67 @@ class GitWalkerFs {
+       for (const { filepath, stage, stats, oid } of refreshQueue) {
+         // Only refresh entries that are still the ones we looked at.
+         if (index.entriesMap.get(filepath) !== stage) continue
+-        index.insert({ filepath, stats, oid });
++        index.insert({
++          filepath,
++          stats,
++          oid,
++          assumeValid: stage.flags.assumeValid,
++        });
+       }
+     });
+   }
+ 
+-  // Until `flush` the walk only reads the index, so it reads one copy
+-  // without the lock.
+-  async _indexSnapshot() {
++  // Until `flush` the walk only reads the index, so check clean files
++  // against one copy without the lock. Returns false for any other file.
++  async _cleanOid(entry) {
++    const { entriesMap, isRacyTimestamp } = await this._walkIndex();
++    const stage = entriesMap.get(entry._fullpath);
++    if (!stage) return false
++    if (entry._stage !== undefined && entry._stage !== stage) return false
++    const { changed } = await this._checkStats(entry, stage);
++    if (changed || isRacyTimestamp(stage)) return false
++    // So `content` uses the same index entry as this oid
++    entry._stage = stage;
++    return stage.oid
++  }
++
++  _walkIndex() {
+     const { fs, gitdir, cache } = this;
+     if (!this.indexPromise) {
+       this.indexPromise = GitIndexManager.acquire(
+         { fs, gitdir, cache },
+-        index => index
++        (index, isRacyTimestamp) => ({
++          entriesMap: index.entriesMap,
++          isRacyTimestamp,
++        })
+       );
+     }
+     return this.indexPromise
+   }
+ 
+-  // Check clean files against the snapshot. Returns false for any other file.
+-  async _cleanOid(entry) {
+-    const stage = (await this._indexSnapshot()).entriesMap.get(entry._fullpath);
+-    if (!stage) return false
+-    if (entry._stage !== undefined && entry._stage !== stage) return false
+-    const { changed } = await this._checkStats(entry, stage);
+-    if (changed) return false
+-    // So `content` uses the same index entry as this oid
+-    entry._stage = stage;
+-    return stage.oid
++  // Until `flush` the walk only reads the index, so changed files can use
++  // the walk's copy without the lock, at most `MAX_PARALLEL_HASHES` at a time.
++  // The limit is per walk, so it lives here, not in a manager.
++  async _acquireWalkIndex(opts, closure) {
++    if (this.flushed) {
++      return GitIndexManager.acquire(opts, (index, isRacyTimestamp) =>
++        closure(index, isRacyTimestamp, true)
++      )
++    }
++    const index = await this._walkIndex();
++    if (this.hashing < MAX_PARALLEL_HASHES) this.hashing++;
++    else await new Promise(resolve => this.hashWaiters.push(resolve));
++    try {
++      return await closure(index, index.isRacyTimestamp, false)
++    } finally {
++      // Hand the slot to the next waiter, or free it. `shift` is slow on a
++      // long list.
++      const next = this.hashWaiters[this.nextHashWaiter];
++      if (next) {
++        this.hashWaiters[this.nextHashWaiter++] = undefined;
++        next();
++      } else this.hashing--;
++    }
+   }
+ 
+   // `changed` is true if the file's stats differ from its index entry.
+@@ -5925,18 +5994,26 @@ class GitWalkerFs {
+     return { stats, trustMode, changed }
+   }
+ 
+-  async _hasCrlfInIndex(entry) {
++  async _hasCrlfInIndex(entry, converted) {
+     const { fs, gitdir, cache } = this;
+     let stage = entry._stage;
+     if (stage === undefined && !this.flushed) {
+       // Same index as `_cleanOid`, so content and oid agree
+-      stage = (await this._indexSnapshot()).entriesMap.get(entry._fullpath);
++      stage = (await this._walkIndex()).entriesMap.get(entry._fullpath);
+     } else if (stage === undefined) {
+       stage = await GitIndexManager.acquire({ fs, gitdir, cache }, index =>
+         index.entriesMap.get(entry._fullpath)
+       );
+     }
+     entry._stage = stage || null;
++    // `converted` has no CRLF, so neither has the blob if the oids match. This
++    // saves reading the blob of every unchanged file.
++    if (stage && stage.flags.stage === 0) {
++      const oid = await shasum(
++        GitObject.wrap({ type: 'blob', object: converted })
++      );
++      if (oid === stage.oid) return false
++    }
+     return hasCrlfInIndex({ fs, cache, gitdir, entry: stage })
+   }
+ 
+@@ -6266,6 +6343,44 @@ function isFunction(obj) {
+   return typeof obj === 'function'
+ }
+ 
++const NANOSECONDS_PER_SECOND = 1000000000n;
++const STATS_HAS_DATE_GETTERS = 'mtime' in fs.Stats.prototype;
++
++function withPreciseTimestamps(lstat, boundLstat) {
++  // Custom adapters retain their existing stat API and precision.
++  if (lstat !== fs.lstat && lstat !== fs.promises.lstat) return boundLstat
++
++  return async filename => {
++    const exact = await fs.promises.lstat(filename, { bigint: true });
++    const stats = Object.create(fs.Stats.prototype);
++    for (const [key, value] of Object.entries(exact)) {
++      if (
++        typeof value === 'bigint' &&
++        !key.endsWith('Ns') &&
++        !key.endsWith('Ms')
++      ) {
++        stats[key] = Number(value);
++      }
++    }
++    for (const key of ['atime', 'mtime', 'ctime', 'birthtime']) {
++      const timestamp = exact[`${key}Ns`];
++      const remainder = timestamp % NANOSECONDS_PER_SECOND;
++      const nanoseconds =
++        remainder < 0n ? remainder + NANOSECONDS_PER_SECOND : remainder;
++      const seconds = Number((timestamp - nanoseconds) / NANOSECONDS_PER_SECOND);
++      const milliseconds = seconds * 1000 + Number(nanoseconds) / 1000000;
++      stats[`${key}Ms`] = milliseconds;
++      if (!STATS_HAS_DATE_GETTERS)
++        stats[key] = new Date(Math.round(milliseconds));
++      if (key === 'mtime' || key === 'ctime') {
++        stats[`${key}Seconds`] = seconds;
++        stats[`${key}Nanoseconds`] = Number(nanoseconds);
++      }
++    }
++    return stats
++  }
++}
++
+ // React Native file systems on iOS report a missing file with codes like
+ // ENSCOCOAERRORDOMAIN260 instead of ENOENT.
+ function isNotFoundError(err) {
+@@ -6314,6 +6429,8 @@ function bindFs(target, fs) {
+     }
+   }
+ 
++  target._lstat = withPreciseTimestamps(fs.lstat, target._lstat);
++
+   // Handle the special cases of `rm` and `cp`
+   if (isPromiseFs(fs)) {
+     if (fs.cp) target._cp = fs.cp.bind(fs);
+@@ -6401,7 +6518,7 @@ class FileSystem {
+         // already has CRLF, so that it does not show as modified forever.
+         if (
+           converted !== buffer &&
+-          !(options.hasCrlfInIndex && (await options.hasCrlfInIndex()))
++          !(options.hasCrlfInIndex && (await options.hasCrlfInIndex(converted)))
+         ) {
+           buffer = Buffer.from(converted);
+         }
+@@ -18385,14 +18502,12 @@ async function status({
+       tree: headTree,
+       path: filepath,
+     });
+-    const indexEntry = await GitIndexManager.acquire(
++    const { indexEntry, isRacyTimestamp } = await GitIndexManager.acquire(
+       { fs, gitdir: updatedGitdir, cache },
+-      async function (index) {
+-        for (const entry of index) {
+-          if (entry.path === filepath) return entry
+-        }
+-        return null
+-      }
++      (index, isRacyTimestamp) => ({
++        indexEntry: index.entriesMap.get(filepath) || null,
++        isRacyTimestamp,
++      })
+     );
+     // .gitignore governs untracked files. A file in HEAD or in the index is
+     // tracked, so canonical git keeps reporting its real state, and
+@@ -18425,54 +18540,65 @@ async function status({
+ 
+     const getWorkdirOid = async () => {
+       // With no mode from the file system there is none to compare.
+-      if (I && !compareStats(indexEntry, stats, stats.mode > 0)) {
++      const trustMode = stats.mode > 0;
++      const statsMatch = I && !compareStats(indexEntry, stats, trustMode);
++      if (statsMatch && !isRacyTimestamp(indexEntry)) {
+         return indexEntry.oid
+       } else {
+-        // Read through the same core.autocrlf normalisation GitWalkerFs uses,
+-        // so the working copy hashes to the blob that was stored. Without it a
+-        // CRLF checkout of an LF blob reads as modified.
+-        const config = await GitConfigManager.get({ fs, gitdir: updatedGitdir });
+-        const autocrlf = await config.get('core.autocrlf');
+-        const object = await fs.read(join(dir, filepath), {
+-          autocrlf,
+-          hasCrlfInIndex: () =>
+-            hasCrlfInIndex({
+-              fs,
+-              cache,
+-              gitdir: updatedGitdir,
+-              entry: indexEntry,
+-            }),
+-        });
++        const workdirPath = join(dir, filepath);
++        let object;
++        if (stats.isSymbolicLink()) {
++          object = await fs.readlink(workdirPath);
++        } else {
++          // Normalize regular file contents the same way as GitWalkerFs.
++          const config = await GitConfigManager.get({
++            fs,
++            gitdir: updatedGitdir,
++          });
++          const autocrlf = await config.get('core.autocrlf');
++          object = await fs.read(workdirPath, {
++            autocrlf,
++            hasCrlfInIndex: () =>
++              hasCrlfInIndex({
++                fs,
++                cache,
++                gitdir: updatedGitdir,
++                entry: indexEntry,
++              }),
++          });
++        }
+         const workdirOid = await hashObject$1({
+           gitdir: updatedGitdir,
+           type: 'blob',
+           object,
+         });
+         // If the oid in the index === working dir oid but stats differed update cache.
+-        // An intent-to-add entry is left alone: inserting it again would stage it.
+-        // So is a conflict entry, which inserting would resolve, and a file
+-        // whose mode changed, since a refresh never changes the staged mode.
++        // Inserting an intent-to-add or conflict entry would stage it.
+         if (
+           refresh &&
+           I &&
++          !statsMatch &&
+           !indexEntry.flags.intentToAdd &&
+           indexEntry.flags.stage === 0 &&
+-          indexEntry.oid === workdirOid &&
+-          (!(stats.mode > 0) || normalizeMode(stats.mode) === indexEntry.mode)
++          indexEntry.oid === workdirOid
+         ) {
+           // and as long as our fs.stats aren't bad.
+           // size of -1 happens over a BrowserFS HTTP Backend that doesn't serve Content-Length headers
+           // (like the Karma webserver) because BrowserFS HTTP Backend uses HTTP HEAD requests to do fs.stat
+-          if (stats.size !== -1) {
++          const refreshedStats = normalizeStats(stats);
++          if (
++            stats.size !== -1 &&
++            (!trustMode || refreshedStats.mode === indexEntry.mode)
++          ) {
+             await GitIndexManager.acquire(
+               { fs, gitdir: updatedGitdir, cache },
+-              async function (index) {
+-                // Only refresh the entry read above, if it is still there.
++              index => {
+                 if (index.entriesMap.get(filepath) !== indexEntry) return
+                 index.insert({
+                   filepath,
+-                  stats: { ...normalizeStats(stats), mode: indexEntry.mode },
++                  stats: { ...refreshedStats, mode: indexEntry.mode },
+                   oid: workdirOid,
++                  assumeValid: indexEntry.flags.assumeValid,
+                 });
+               }
+             );
+diff --git a/node_modules/isomorphic-git/package.json b/node_modules/isomorphic-git/package.json
+index ad5b2c9..0276f40 100644
+--- a/node_modules/isomorphic-git/package.json
++++ b/node_modules/isomorphic-git/package.json
+@@ -92,18 +92,8 @@
+   },
+   "homepage": "https://isomorphic-git.org/",
+   "files": [
+-    "cli.cjs",
+-    "http/*",
+     "index.cjs",
+-    "index.d.cts",
+-    "index.js",
+-    "index.d.ts",
+-    "index.umd.min.js",
+-    "index.umd.min.js.LICENSE.txt",
+-    "index.umd.min.d.ts",
+-    "index.umd.min.js.map",
+-    "managers/*",
+-    "models/*"
++    "index.d.cts"
+   ],
+   "dependencies": {
+     "async-lock": "^1.4.1",

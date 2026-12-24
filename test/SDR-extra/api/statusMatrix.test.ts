@@ -15,6 +15,7 @@
  */
 /// <reference types="node" />
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import fs, { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -81,6 +82,78 @@ describe('statusMatrix', () => {
     });
 
     assert.deepEqual(rows, [['tracked.txt', 1, 2, 2]]);
+  });
+
+  it('reports normalized and intentionally staged CRLF files as unchanged', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'sfdx-plugin-manifest-status-matrix-'));
+    const normalized = 'normalized.txt';
+    const preserved = 'preserved.txt';
+    const lfContent = 'normalized\n';
+    const crlfContent = 'preserved\r\n';
+
+    try {
+      await git.init({ fs, dir });
+      await fs.writeFile(join(dir, normalized), lfContent);
+      await fs.writeFile(join(dir, preserved), crlfContent);
+      await git.add({ fs, dir, filepath: '.' });
+      await git.commit({
+        fs,
+        dir,
+        author: { name: 'Unit Test', email: 'unit@example.com' },
+        message: 'commit files with LF and CRLF',
+      });
+      await git.setConfig({ fs, dir, path: 'core.autocrlf', value: 'true' });
+      await fs.writeFile(join(dir, normalized), 'normalized\r\n');
+      await fs.utimes(join(dir, preserved), 946_684_800, 946_684_800);
+
+      const readObjects: string[] = [];
+      const recordingFs = {
+        ...fs,
+        readFile: (async (...args: Parameters<typeof fs.readFile>) => {
+          const match = /objects[\\/](\w{2})[\\/](\w{38})$/.exec(args[0] as string);
+          if (match) readObjects.push(match[1] + match[2]);
+          return fs.readFile(...args);
+        }) as typeof fs.readFile,
+      };
+      const rows = await statusMatrix({ fs: recordingFs, dir });
+      assert.deepEqual(rows, [
+        [normalized, 1, 1, 1],
+        [preserved, 1, 1, 1],
+      ]);
+      // Reading the blob of every unchanged CRLF file made large projects slow on Windows.
+      const oidOf = async (content: string): Promise<string> => (await git.hashBlob({ object: content })).oid;
+      assert.equal(readObjects.includes(await oidOf(lfContent)), false);
+      assert.equal(readObjects.includes(await oidOf(crlfContent)), true);
+    } finally {
+      await fs.rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('keeps the assume-unchanged flag when refreshing index stats', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'sfdx-plugin-manifest-status-matrix-'));
+    const filepath = 'tracked.txt';
+    const runGit = (...args: string[]): string => execFileSync('git', args, { cwd: dir, encoding: 'utf8' });
+
+    try {
+      await git.init({ fs, dir });
+      await fs.writeFile(join(dir, filepath), 'content\n');
+      await git.add({ fs, dir, filepath });
+      await git.commit({
+        fs,
+        dir,
+        author: { name: 'Unit Test', email: 'unit@example.com' },
+        message: 'initial commit',
+      });
+      runGit('update-index', '--assume-unchanged', filepath);
+      await fs.utimes(join(dir, filepath), 946_684_800, 946_684_800);
+
+      assert.deepEqual(await statusMatrix({ fs, dir }), [[filepath, 1, 1, 1]]);
+      // The refreshed mtime proves that the index entry was rewritten.
+      assert.match(runGit('ls-files', '--debug', filepath), /mtime: 946684800:0/);
+      assert.equal(runGit('ls-files', '-v', filepath), `h ${filepath}\n`);
+    } finally {
+      await fs.rm(dir, { recursive: true, force: true });
+    }
   });
 
   it('omits ignored untracked files unless requested and applies the late filter', async () => {
