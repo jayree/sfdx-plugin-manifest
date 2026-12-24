@@ -1,3 +1,32 @@
+## [6.6.4](https://github.com/jayree/sfdx-plugin-manifest/compare/6.6.3...6.6.4) (2026-12-24)
+
+
+### Bug Fixes
+
+* **deps:** bump isomorphic-git from 1.44.19 to 1.45.16 ([#2610](https://github.com/jayree/sfdx-plugin-manifest/issues/2610)) ([d1fb6a6](https://github.com/jayree/sfdx-plugin-manifest/commit/d1fb6a60da93fa0ef33b259cfbf4ef4c244edc1b))
+  * add noHooks and noConfig options to init and clone ([#2472](https://github.com/isomorphic-git/isomorphic-git/issues/2472)) ([87ce7f4](https://github.com/isomorphic-git/isomorphic-git/commit/87ce7f40ce8311dc0c5d63743cdfb5473a5b9120))
+  * stop cherry-pick and stash apply writing through a symlink dest ([#2531](https://github.com/isomorphic-git/isomorphic-git/issues/2531)) ([ea98a9b](https://github.com/isomorphic-git/isomorphic-git/commit/ea98a9b36f5668de245ad5a928f2df2ef0430d28))
+  * stop pack inflation past the declared object size ([#2535](https://github.com/isomorphic-git/isomorphic-git/issues/2535)) ([31b26c4](https://github.com/isomorphic-git/isomorphic-git/commit/31b26c445cfe4c8c99c69112a63d62e7be566a8d))
+  * don't let a status refresh undo, resolve or change the index ([#2577](https://github.com/isomorphic-git/isomorphic-git/issues/2577)) ([fbfae92](https://github.com/isomorphic-git/isomorphic-git/commit/fbfae929f04924164ce336d024856561f1664d3d))
+  * speed up statusMatrix ~40% by reading the index once per walk ([#2546](https://github.com/isomorphic-git/isomorphic-git/issues/2546)) ([75f2394](https://github.com/isomorphic-git/isomorphic-git/commit/75f23946635babdabd1a57741c6ada8b0efe4067)), closes [#2448](https://github.com/isomorphic-git/isomorphic-git/issues/2448)
+  * keep BOM and skip binary files when applying core.autocrlf in add ([#2486](https://github.com/isomorphic-git/isomorphic-git/issues/2486)) ([ad27da3](https://github.com/isomorphic-git/isomorphic-git/commit/ad27da34c90cdead61996f991917f794cd6509d2)), closes [#2482](https://github.com/isomorphic-git/isomorphic-git/issues/2482)
+  * **log:** prevent duplicate shared ancestors in merge history ([#2497](https://github.com/isomorphic-git/isomorphic-git/issues/2497)) ([e6373bc](https://github.com/isomorphic-git/isomorphic-git/commit/e6373bcdfef82ae58228054ea11f023a16c4f225)), closes [#2488](https://github.com/isomorphic-git/isomorphic-git/issues/2488)
+  * remove a file a cherry-pick deletes from the index ([#2519](https://github.com/isomorphic-git/isomorphic-git/issues/2519)) ([891200e](https://github.com/isomorphic-git/isomorphic-git/commit/891200ea2ec7ed044f097b7371cd4d023c8f81ad)), closes [#2518](https://github.com/isomorphic-git/isomorphic-git/issues/2518)
+  * **checkout:** handle path transitions between directory and file ([#2498](https://github.com/isomorphic-git/isomorphic-git/issues/2498)) ([9ab611b](https://github.com/isomorphic-git/isomorphic-git/commit/9ab611b409002e4631dfbf08349897de65a7e462)), closes [#2487](https://github.com/isomorphic-git/isomorphic-git/issues/2487)
+  * don't remove files through a symlinked directory in cherryPick and stash apply ([#2540](https://github.com/isomorphic-git/isomorphic-git/issues/2540)) ([919aa3a](https://github.com/isomorphic-git/isomorphic-git/commit/919aa3ad4e5e68cdcf4b65639d39c28bbc9142fc))
+  * drop the cached index when writing it fails ([#2550](https://github.com/isomorphic-git/isomorphic-git/issues/2550)) ([7dba45d](https://github.com/isomorphic-git/isomorphic-git/commit/7dba45df3e83263dc7c42d078333ae664516a499))
+  * keep the executable bit when the file system reports no file modes ([#2551](https://github.com/isomorphic-git/isomorphic-git/issues/2551)) ([01f151f](https://github.com/isomorphic-git/isomorphic-git/commit/01f151f367eaacc45eb911a7972f75b419e579c9))
+  * extract commit signature payloads independently of armor ([#2481](https://github.com/isomorphic-git/isomorphic-git/issues/2481)) ([cd30186](https://github.com/isomorphic-git/isomorphic-git/commit/cd301867892c066638771a8c29c2905e48a93d90))
+  * do not treat a directory under refs/ as a ref ([#2574](https://github.com/isomorphic-git/isomorphic-git/issues/2574)) ([1ababec](https://github.com/isomorphic-git/isomorphic-git/commit/1ababec69d7c1e2e5a423b0eb01e30eb7c403be7)), closes [#2572](https://github.com/isomorphic-git/isomorphic-git/issues/2572)
+  * reject a pack index whose object count does not fit ([#2536](https://github.com/isomorphic-git/isomorphic-git/issues/2536)) ([4d41153](https://github.com/isomorphic-git/isomorphic-git/commit/4d4115387742e9f96536ad6a57d0150df90de7dc))
+  * stop pack delta resolution from looping forever ([#2537](https://github.com/isomorphic-git/isomorphic-git/issues/2537)) ([dee575b](https://github.com/isomorphic-git/isomorphic-git/commit/dee575b6794ea9442c8c4fa286f101a52fa3a3e4))
+  * use the remote ref to classify push updates ([#2530](https://github.com/isomorphic-git/isomorphic-git/issues/2530)) ([50f0c7b](https://github.com/isomorphic-git/isomorphic-git/commit/50f0c7bfd6133e1fe9fb6cd838f7c8c1e18d8032)), closes [#1854](https://github.com/isomorphic-git/isomorphic-git/issues/1854)
+  * don't write a file through a symlink whose name differs only in case in checkout ([#2541](https://github.com/isomorphic-git/isomorphic-git/issues/2541)) ([191e8bd](https://github.com/isomorphic-git/isomorphic-git/commit/191e8bd1a7827393a069718df7fc20f33b80d00d))
+  * read a variable on the same line as its section header ([#2528](https://github.com/isomorphic-git/isomorphic-git/issues/2528)) ([1e9d05d](https://github.com/isomorphic-git/isomorphic-git/commit/1e9d05dd2ae272ed67cfffe8fdf7b0f50933cb79))
+  * replace sha.js with an embedded SHA-1 ([#2479](https://github.com/isomorphic-git/isomorphic-git/issues/2479)) ([c83d9f6](https://github.com/isomorphic-git/isomorphic-git/commit/c83d9f60b005c9b2c34e1a8ad70109409452e236))
+  * hash pack objects concurrently in fromPack ([#2524](https://github.com/isomorphic-git/isomorphic-git/issues/2524)) ([9456e01](https://github.com/isomorphic-git/isomorphic-git/commit/9456e01367995fe228912467b1add19b8f62479d))
+  * cache the pack list and missing loose objects in readObject ([#2525](https://github.com/isomorphic-git/isomorphic-git/issues/2525)) ([3dc3e22](https://github.com/isomorphic-git/isomorphic-git/commit/3dc3e2273211af14454a9b59ea683cf85c2b805e))
+
 ## [6.6.3](https://github.com/jayree/sfdx-plugin-manifest/compare/6.6.2...6.6.3) (2026-12-23)
 
 
