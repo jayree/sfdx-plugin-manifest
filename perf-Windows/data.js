@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798370536482,
+  "lastUpdate": 1798371014092,
   "repoUrl": "https://github.com/jayree/sfdx-plugin-manifest",
   "entries": {
     "Benchmark": [
@@ -77384,6 +77384,50 @@ window.BENCHMARK_DATA = {
           {
             "name": "eda-GitRepo-win32",
             "value": 161,
+            "unit": "ms"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "jayree.git@icloud.com",
+            "name": "jayree",
+            "username": "jayree"
+          },
+          "committer": {
+            "email": "jayree.git@icloud.com",
+            "name": "jayree",
+            "username": "jayree"
+          },
+          "distinct": true,
+          "id": "5bdb184ba3fc01855d3ff312cc11fdb362b4ab04",
+          "message": "fix: do not run out of memory when comparing large label files\n\nThe comparison of changed children called `parseXmlSync()` on every child.\nChildren of non-decomposed types such as CustomLabels share the xml file of\ntheir parent, and each component reads, caches and parses that whole file.\nWith about 2,000 labels in a 777 KB file, both refs together kept some 4,000\ncopies of it in memory and parsed it as often.\n\nParse the file once per ref and take the children from the result.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+          "timestamp": "2026-12-27T12:21:24+01:00",
+          "tree_id": "bfd751b6965194dd8412b560e57aa8eac4e8b8aa",
+          "url": "https://github.com/jayree/sfdx-plugin-manifest/commit/5bdb184ba3fc01855d3ff312cc11fdb362b4ab04"
+        },
+        "date": 1798371002969,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "eda-ComponentSetExtra-win32",
+            "value": 2291,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-GitDiffResolver-win32",
+            "value": 1380,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-VirtualTreeContainerExtra-win32",
+            "value": 163,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-GitRepo-win32",
+            "value": 251,
             "unit": "ms"
           }
         ]
