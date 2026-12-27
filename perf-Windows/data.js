@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798407195929,
+  "lastUpdate": 1798407692089,
   "repoUrl": "https://github.com/jayree/sfdx-plugin-manifest",
   "entries": {
     "Benchmark": [
@@ -77780,6 +77780,50 @@ window.BENCHMARK_DATA = {
           {
             "name": "eda-GitRepo-win32",
             "value": 202,
+            "unit": "ms"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "49699333+dependabot[bot]@users.noreply.github.com",
+            "name": "dependabot[bot]",
+            "username": "dependabot[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "0dcaef9f2298af2a92281a64fbca3a5e446cfc62",
+          "message": "chore(deps-dev): bump oclif from 6.0.20 to 6.0.22\n\nBumps [oclif](https://github.com/oclif/oclif) from 6.0.20 to 6.0.22.\n- [Release notes](https://github.com/oclif/oclif/releases)\n- [Changelog](https://github.com/oclif/oclif/blob/main/CHANGELOG.md)\n- [Commits](https://github.com/oclif/oclif/compare/6.0.20...6.0.22)\n\n---\nupdated-dependencies:\n- dependency-name: oclif\n  dependency-version: 6.0.22\n  dependency-type: direct:development\n  update-type: version-update:semver-patch\n...\n\nSigned-off-by: dependabot[bot] <support@github.com>",
+          "timestamp": "2026-12-27T21:29:14Z",
+          "tree_id": "d6dc905df3e09dfd70aace30b1b3d9070496f986",
+          "url": "https://github.com/jayree/sfdx-plugin-manifest/commit/0dcaef9f2298af2a92281a64fbca3a5e446cfc62"
+        },
+        "date": 1798407681336,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "eda-ComponentSetExtra-win32",
+            "value": 1989,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-GitDiffResolver-win32",
+            "value": 1193,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-VirtualTreeContainerExtra-win32",
+            "value": 74,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-GitRepo-win32",
+            "value": 169,
             "unit": "ms"
           }
         ]
