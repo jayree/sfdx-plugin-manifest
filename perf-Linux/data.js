@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798368413094,
+  "lastUpdate": 1798369291401,
   "repoUrl": "https://github.com/jayree/sfdx-plugin-manifest",
   "entries": {
     "Benchmark": [
@@ -77346,6 +77346,50 @@ window.BENCHMARK_DATA = {
           {
             "name": "eda-GitRepo-linux",
             "value": 109,
+            "unit": "ms"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "jayree.git@icloud.com",
+            "name": "jayree",
+            "username": "jayree"
+          },
+          "committer": {
+            "email": "jayree.git@icloud.com",
+            "name": "jayree",
+            "username": "jayree"
+          },
+          "distinct": true,
+          "id": "8d22aec2cbb4502d9bdb988ceb181b237c776a9b",
+          "message": "fix: resolve ancestors and moved files when comparing commits\n\n- HEAD~10 and higher failed, only one digit was read\n- a count beyond the first commit started at HEAD again and could return\n  a wrong commit\n- moved files were looked up in HEAD and in the working tree instead of in\n  the compared commits, which failed if they were not there\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+          "timestamp": "2026-12-27T11:58:10+01:00",
+          "tree_id": "70afb935b929f1322940b3ca213bc7e89ead269d",
+          "url": "https://github.com/jayree/sfdx-plugin-manifest/commit/8d22aec2cbb4502d9bdb988ceb181b237c776a9b"
+        },
+        "date": 1798369279995,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "eda-ComponentSetExtra-linux",
+            "value": 1552,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-GitDiffResolver-linux",
+            "value": 829,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-VirtualTreeContainerExtra-linux",
+            "value": 138,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-GitRepo-linux",
+            "value": 251,
             "unit": "ms"
           }
         ]
