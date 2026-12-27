@@ -1,3 +1,13 @@
+## [6.6.9](https://github.com/jayree/sfdx-plugin-manifest/compare/6.6.8...6.6.9) (2026-12-27)
+
+
+### Bug Fixes
+
+* **deps:** bump fast-xml-parser from 5.12.1 to 5.12.2 ([#2646](https://github.com/jayree/sfdx-plugin-manifest/issues/2646)) ([a3e6af0](https://github.com/jayree/sfdx-plugin-manifest/commit/a3e6af06fa23c81cafb7631c2f75bcb493446689))
+  * Bump github/codeql-action/init from 4.39.1 to 4.39.4 by @dependabot[bot] in https://github.com/NaturalIntelligence/fast-xml-parser/pull/940
+  * Bump github/codeql-action/analyze from 4.39.1 to 4.39.4 by @dependabot[bot] in https://github.com/NaturalIntelligence/fast-xml-parser/pull/941
+  * Bump zizmorcore/zizmor-action from 0.8.0 to 0.9.2 by @dependabot[bot] in https://github.com/NaturalIntelligence/fast-xml-parser/pull/942
+
 ## [6.6.8](https://github.com/jayree/sfdx-plugin-manifest/compare/6.6.7...6.6.8) (2026-12-27)
 
 
