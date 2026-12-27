@@ -71,7 +71,7 @@
        deletes: deletesByPkgDir.get(name) ?? [],
      };
    });
-@@ -74,15 +81,12 @@
+@@ -74,42 +81,54 @@
    return groups;
  };
  
@@ -90,7 +90,25 @@
        deletes,
        path: packageDirs.map((dir) => dir.name).join(';'),
      },
-@@ -93,23 +97,23 @@
+   ];
+ };
+ 
++/**
++ * Children of non-decomposed types (e.g. CustomLabels) share the xml file of their parent. `child.parseXmlSync()` reads,
++ * caches and parses that whole file again for every child, so parse it once per parent and pick the children from it.
++ */
++const getChildXmlParser = (parent: SourceComponent): ((child: SourceComponent) => unknown) => {
++  let parentXml: ReturnType<SourceComponent['parseXmlSync']> | undefined;
++  return (child) => {
++    if (!child.xml || child.xml !== parent.xml) {
++      return child.parseXmlSync();
++    }
++    parentXml ??= parent.parseXmlSync();
++    return child.parseFromParentXml(parentXml);
++  };
++};
++
+ export const getComponentSets = ({
    groupings,
    sourceApiVersion,
    registry,
@@ -122,7 +140,7 @@
        );
  
        const componentSet = new ComponentSet(undefined, registry);
-@@ -117,26 +121,32 @@
+@@ -117,26 +136,32 @@
          componentSet.sourceApiVersion = sourceApiVersion;
        }
  
@@ -163,7 +181,7 @@
                );
              }
            } else {
-@@ -144,23 +154,93 @@
+@@ -144,23 +169,95 @@
            }
          });
  
@@ -235,6 +253,8 @@
 +
 +          const ref1Children = comp.ref1Component.getChildren();
 +          const ref2Children = comp.ref2Component.getChildren();
++          const parseRef1Child = getChildXmlParser(comp.ref1Component);
++          const parseRef2Child = getChildXmlParser(comp.ref2Component);
 +          const ref1ChildrenById = new Map(ref1Children.map((child) => [getUniqueIdentifier(child), child]));
 +          const ref2ChildrenById = new Map(ref2Children.map((child) => [getUniqueIdentifier(child), child]));
 +
@@ -249,7 +269,7 @@
 +              componentSet.add(child);
 +              continue;
 +            }
-+            if (!equal(previousChild.parseXmlSync(), child.parseXmlSync())) {
++            if (!equal(parseRef1Child(previousChild), parseRef2Child(child))) {
 +              componentSet.add(child);
 +            }
 +          }
