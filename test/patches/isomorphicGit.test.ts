@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-/* Covers what patches/isomorphic-git+*.patch replaces to read objects faster. */
+/* Covers what patches/isomorphic-git+*.patch replaces to read objects faster and to do without pako. */
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -115,6 +115,37 @@ describe('patched isomorphic-git', () => {
     tree.pop();
     const again = await git.readTree({ fs, dir, oid: head, filepath: 'a', cache });
     expect(again.tree.map(({ path }) => path)).to.deep.equal(['b']);
+  });
+
+  it('indexes a pack like Git', async () => {
+    const packDir = join(dir, '.git', 'objects', 'pack');
+    const name = (await fs.readdir(packDir)).find((file) => file.endsWith('.pack'))!;
+    await fs.copyFile(join(packDir, name), join(dir, 'copy.pack'));
+    const { oids } = await git.indexPack({ fs, dir, filepath: 'copy.pack' });
+    const objects = run('cat-file', '--batch-all-objects', '--batch-check=%(objectname)').split('\n');
+    expect(oids.toSorted()).to.deep.equal(objects.toSorted());
+    const [written, expected] = await Promise.all([
+      fs.readFile(join(dir, 'copy.idx')),
+      fs.readFile(join(packDir, name.replace(/\.pack$/, '.idx'))),
+    ]);
+    expect(written.equals(expected), 'index differs from the one of Git').to.equal(true);
+  });
+
+  it('rejects a pack with an object of another size than stated', async () => {
+    const pack = (type: number, size: number, data: Buffer): Buffer =>
+      Buffer.concat([Buffer.from('PACK\0\0\0\x02\0\0\0\x01', 'latin1'), Buffer.from([(type << 4) | size]), data]);
+    const data = deflateSync(Buffer.from('hello'));
+    for (const [size, body] of [
+      [4, data],
+      [6, data],
+      [5, data.subarray(0, 6)],
+      [5, Buffer.from('not compressed')],
+    ] as const) {
+      // eslint-disable-next-line no-await-in-loop
+      await fs.writeFile(join(dir, 'broken.pack'), Buffer.concat([pack(3, size, body), Buffer.alloc(20)]));
+      // eslint-disable-next-line no-await-in-loop
+      expect((await rejection(git.indexPack({ fs, dir, filepath: 'broken.pack' }))).name).to.equal('InternalError');
+    }
   });
 
   it('reports corrupt and truncated objects as DecompressionError', async () => {
