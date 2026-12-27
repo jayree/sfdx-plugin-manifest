@@ -93,6 +93,21 @@ const getNonSequential = ({ packageDirs, adds, modifies, deletes }: GroupedFileI
   ];
 };
 
+/**
+ * Children of non-decomposed types (e.g. CustomLabels) share the xml file of their parent. `child.parseXmlSync()` reads,
+ * caches and parses that whole file again for every child, so parse it once per parent and pick the children from it.
+ */
+const getChildXmlParser = (parent: SourceComponent): ((child: SourceComponent) => unknown) => {
+  let parentXml: ReturnType<SourceComponent['parseXmlSync']> | undefined;
+  return (child) => {
+    if (!child.xml || child.xml !== parent.xml) {
+      return child.parseXmlSync();
+    }
+    parentXml ??= parent.parseXmlSync();
+    return child.parseFromParentXml(parentXml);
+  };
+};
+
 export const getComponentSets = ({
   groupings,
   sourceApiVersion,
@@ -213,6 +228,8 @@ export const getComponentSets = ({
 
           const ref1Children = comp.ref1Component.getChildren();
           const ref2Children = comp.ref2Component.getChildren();
+          const parseRef1Child = getChildXmlParser(comp.ref1Component);
+          const parseRef2Child = getChildXmlParser(comp.ref2Component);
           const ref1ChildrenById = new Map(ref1Children.map((child) => [getUniqueIdentifier(child), child]));
           const ref2ChildrenById = new Map(ref2Children.map((child) => [getUniqueIdentifier(child), child]));
 
@@ -227,7 +244,7 @@ export const getComponentSets = ({
               componentSet.add(child);
               continue;
             }
-            if (!equal(previousChild.parseXmlSync(), child.parseXmlSync())) {
+            if (!equal(parseRef1Child(previousChild), parseRef2Child(child))) {
               componentSet.add(child);
             }
           }

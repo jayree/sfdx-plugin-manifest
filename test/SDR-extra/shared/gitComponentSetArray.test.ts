@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 import assert from 'node:assert/strict';
+import { join } from 'node:path';
 import { NamedPackageDir } from '@salesforce/core';
 import {
   DestructiveChangesType,
@@ -446,5 +447,46 @@ describe('getComponentSets', () => {
       componentSets[0].getComponentFilenamesByNameAndType({ fullName: 'Account.Removed', type: 'WorkflowRule' }),
       [],
     );
+  });
+
+  it('reads a shared parent xml file independently of the number of its children', async () => {
+    const filename = join('force-app', 'main', 'default', 'labels', 'CustomLabels.labels-meta.xml');
+    const labelCount = 50;
+    const labelsXml = (labels: Array<[string, string]>): string =>
+      `<?xml version="1.0" encoding="UTF-8"?><CustomLabels xmlns="http://soap.sforce.com/2006/04/metadata">${labels
+        .map(([name, value]) => `<labels><fullName>${name}</fullName><value>${value}</value></labels>`)
+        .join('')}</CustomLabels>`;
+    const unchanged = Array.from({ length: labelCount }, (_, i): [string, string] => [`Same${i}`, 'same']);
+    const reads: string[] = [];
+    const labelsResolver = (ref: string, labels: Array<[string, string]>): MetadataResolver => {
+      const tree = VirtualTreeContainerExtra.fromFilePathsWithBlobs(
+        [filename],
+        new Map([[filename, Buffer.from(labelsXml(labels))]]),
+      );
+      const readFileSync = tree.readFileSync.bind(tree);
+      tree.readFileSync = (path): Buffer => {
+        reads.push(ref);
+        return readFileSync(path);
+      };
+      return new MetadataResolver(registry, tree, false);
+    };
+
+    const [componentSet] = getComponentSets({
+      groupings: [{ path: 'force-app', adds: [], modifies: [filename], deletes: [] }],
+      sourceApiVersion: '61.0',
+      registry,
+      resolverForDeletes: labelsResolver('ref1', [...unchanged, ['Changed', 'old'], ['Removed', 'old']]),
+      resolverForNonDeletes: labelsResolver('ref2', [['Added', 'new'], ['Changed', 'new'], ...unchanged]),
+      virtualTreeContainer,
+    });
+
+    // every read is kept in memory by the component, large label files ran out of memory with one read per label
+    assert.deepEqual(reads.sort(), ['ref1', 'ref2']);
+    assert.deepEqual((await componentSet.getObject()).Package.types, [
+      { members: ['Added', 'Changed'], name: 'CustomLabel' },
+    ]);
+    assert.deepEqual((await componentSet.getObject(DestructiveChangesType.POST)).Package.types, [
+      { members: ['Removed'], name: 'CustomLabel' },
+    ]);
   });
 });
