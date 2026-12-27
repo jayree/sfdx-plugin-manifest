@@ -1,17 +1,19 @@
 diff --git a/node_modules/isomorphic-git/index.cjs b/node_modules/isomorphic-git/index.cjs
-index 56daba6..2a016d5 100644
+index 56daba6..1f117c1 100644
 --- a/node_modules/isomorphic-git/index.cjs
 +++ b/node_modules/isomorphic-git/index.cjs
-@@ -10,6 +10,8 @@ var cleanGitRef = _interopDefault(require('clean-git-ref'));
+@@ -8,8 +8,9 @@ var crypto$1 = require('crypto');
+ var AsyncLock = _interopDefault(require('async-lock'));
+ var cleanGitRef = _interopDefault(require('clean-git-ref'));
  var crc32 = _interopDefault(require('crc-32'));
- var pako = _interopDefault(require('pako'));
+-var pako = _interopDefault(require('pako'));
  var pify = _interopDefault(require('pify'));
 +var fs = _interopDefault(require('fs'));
 +var zlib = _interopDefault(require('zlib'));
  var ignore = _interopDefault(require('ignore'));
  var diff3Merge = _interopDefault(require('diff3'));
  
-@@ -899,7 +901,7 @@ class GitIndex {
+@@ -899,7 +900,7 @@ class GitIndex {
      }
    }
  
@@ -20,7 +22,7 @@ index 56daba6..2a016d5 100644
      const statsGiven = Boolean(stats);
      if (!stats) {
        stats = {
-@@ -956,7 +958,7 @@ class GitIndex {
+@@ -956,7 +957,7 @@ class GitIndex {
        path: filepath,
        oid,
        flags: {
@@ -29,7 +31,7 @@ index 56daba6..2a016d5 100644
          extended: false,
          stage,
          nameLength: bfilepath.length < 0xfff ? bfilepath.length : 0xfff,
-@@ -1163,16 +1165,22 @@ async function isIndexStale(fs, filepath, cache) {
+@@ -1163,16 +1164,22 @@ async function isIndexStale(fs, filepath, cache) {
  
    const currStats = await fs.lstat(filepath);
    if (currStats === null) return false
@@ -62,7 +64,7 @@ index 56daba6..2a016d5 100644
  }
  
  class GitIndexManager {
-@@ -1184,7 +1192,7 @@ class GitIndexManager {
+@@ -1184,7 +1191,7 @@ class GitIndexManager {
     * @param {string} opts.gitdir - The path to the `.git` directory.
     * @param {object} opts.cache - A shared cache object for storing index data.
     * @param {boolean} [opts.allowUnmerged=true] - Whether to allow unmerged paths in the index.
@@ -71,7 +73,7 @@ index 56daba6..2a016d5 100644
     * @returns {Promise<any>} The result of the closure function.
     * @throws {UnmergedPathsError} If unmerged paths exist and `allowUnmerged` is `false`.
     */
-@@ -1212,7 +1220,10 @@ class GitIndexManager {
+@@ -1212,7 +1219,10 @@ class GitIndexManager {
          throw new UnmergedPathsError(unmergedPaths)
  
        try {
@@ -83,7 +85,7 @@ index 56daba6..2a016d5 100644
        } catch (err) {
          // A failed closure may already have mutated the in-memory index. Drop
          // it so the next acquire reloads the unchanged index from disk, rather
-@@ -1902,6 +1913,13 @@ function normalize(path) {
+@@ -1902,6 +1912,13 @@ function normalize(path) {
    return isAbsolute ? `/${normalized}` : normalized
  }
  
@@ -97,7 +99,7 @@ index 56daba6..2a016d5 100644
  function join(...args) {
    if (args.length === 0) return '.'
    let joined;
-@@ -3223,7 +3241,7 @@ class GitObject {
+@@ -3223,7 +3240,7 @@ class GitObject {
      }
      return {
        type,
@@ -106,7 +108,88 @@ index 56daba6..2a016d5 100644
      }
    }
  }
-@@ -3712,74 +3730,28 @@ class DecompressionError extends BaseError {
+@@ -3614,49 +3631,39 @@ async function listpack(stream, onData) {
+   while (!reader.eof() && numObjects--) {
+     const offset = reader.tell();
+     const { type, length, ofs, reference } = await parseHeader(reader);
+-    const inflator = new pako.Inflate();
+-    // pako emits output in fixed blocks and only then concatenates them.
+-    // Reject a block that would pass the size stored in the object header
+-    // before those blocks are joined.
+-    let produced = 0;
+-    inflator.onData = chunk => {
+-      produced += chunk.length;
+-      if (produced > length) {
+-        throw new InternalError(
+-          `Inflated object size is different from that stated in packfile.`
+-        )
+-      }
+-      inflator.chunks.push(chunk);
+-    };
+-    while (!inflator.result) {
+-      const chunk = await reader.chunk();
+-      if (!chunk) break
+-      inflator.push(chunk, false);
+-      if (inflator.err) {
+-        throw new InternalError(`Pako error: ${inflator.msg}`)
+-      }
+-      if (inflator.result) {
+-        if (inflator.result.length !== length) {
+-          throw new InternalError(
+-            `Inflated object size is different from that stated in packfile.`
+-          )
+-        }
+-
+-        // Backtrack parser to where deflated data ends
+-        await reader.undo();
+-        await reader.read(chunk.length - inflator.strm.avail_in);
+-        const end = reader.tell();
+-        await onData({
+-          data: inflator.result,
+-          type,
+-          num: numObjects,
+-          offset,
+-          end,
+-          reference,
+-          ofs,
+-        });
++    const chunk = await reader.chunk();
++    let inflated;
++    try {
++      // Stops where the compressed data of this object ends.
++      inflated = zlib.inflateSync(chunk || Buffer.alloc(0), {
++        info: true,
++        chunkSize: Math.min(Math.max(length + 1, 64), MAX_INFLATE_CHUNK),
++        maxOutputLength: Math.max(length, 1),
++      });
++    } catch (err) {
++      if (err.code !== 'ERR_BUFFER_TOO_LARGE') {
++        throw new InternalError(`Inflate error: ${err.message}`)
+       }
+     }
++    if (!inflated || inflated.buffer.length !== length) {
++      throw new InternalError(
++        `Inflated object size is different from that stated in packfile.`
++      )
++    }
++
++    // Backtrack parser to where deflated data ends
++    await reader.undo();
++    await reader.read(inflated.engine.bytesWritten);
++    const end = reader.tell();
++    await onData({
++      data: inflated.buffer,
++      type,
++      num: numObjects,
++      offset,
++      end,
++      reference,
++      ofs,
++    });
+   }
+ }
+ 
+@@ -3712,74 +3719,28 @@ class DecompressionError extends BaseError {
  /** @type {'DecompressionError'} */
  DecompressionError.code = 'DecompressionError';
  
@@ -196,7 +279,7 @@ index 56daba6..2a016d5 100644
  }
  
  function decodeVarInt(reader) {
-@@ -3884,6 +3856,54 @@ function resolveInflated(
+@@ -3884,6 +3845,54 @@ function resolveInflated(
    }
  }
  
@@ -251,7 +334,7 @@ index 56daba6..2a016d5 100644
  class GitPackIndex {
    constructor(stuff) {
      Object.assign(this, stuff);
-@@ -3922,26 +3942,18 @@ class GitPackIndex {
+@@ -3922,26 +3931,18 @@ class GitPackIndex {
          `Pack index says it contains ${size} objects but the file is too short to hold them.`
        )
      }
@@ -285,7 +368,7 @@ index 56daba6..2a016d5 100644
    }
  
    static async fromPack({ pack, getExternalRefDelta, onProgress }) {
-@@ -4255,7 +4267,7 @@ class GitPackIndex {
+@@ -4255,7 +4256,7 @@ class GitPackIndex {
      }
      // Handle undeltified objects
      const buffer = raw.slice(reader.tell());
@@ -294,7 +377,7 @@ index 56daba6..2a016d5 100644
      // Assert that the object length is as expected.
      if (object.byteLength !== length) {
        throw new InternalError(
-@@ -4263,7 +4275,7 @@ class GitPackIndex {
+@@ -4263,7 +4264,7 @@ class GitPackIndex {
        )
      }
      if (base) {
@@ -303,7 +386,7 @@ index 56daba6..2a016d5 100644
      }
      // Cache the result based on depth.
      if (this.readDepth > 3) {
-@@ -4483,7 +4495,7 @@ async function _readObject({
+@@ -4483,7 +4484,7 @@ async function _readObject({
  
    // All loose objects are deflated but the hard-coded empty tree is `wrapped` so we have to check if we need to inflate the object.
    if (result.format === 'deflated') {
@@ -312,7 +395,7 @@ index 56daba6..2a016d5 100644
      result.format = 'wrapped';
    }
  
-@@ -5378,12 +5390,30 @@ class GitCommit {
+@@ -5378,12 +5379,30 @@ class GitCommit {
    }
  }
  
@@ -344,7 +427,7 @@ index 56daba6..2a016d5 100644
    // Resolve annotated tag objects to whatever
    if (type === 'tag') {
      oid = GitAnnotatedTag.from(object).parse().object;
-@@ -5397,7 +5427,7 @@ async function resolveTree({ fs, cache, gitdir, oid }) {
+@@ -5397,7 +5416,7 @@ async function resolveTree({ fs, cache, gitdir, oid }) {
    if (type !== 'tree') {
      throw new ObjectTypeError(oid, type, 'tree')
    }
@@ -353,7 +436,7 @@ index 56daba6..2a016d5 100644
  }
  
  class GitWalkerRepo {
-@@ -5474,16 +5504,15 @@ class GitWalkerRepo {
+@@ -5474,16 +5493,15 @@ class GitWalkerRepo {
        // TODO: support submodules (type === 'commit')
        return null
      }
@@ -373,7 +456,7 @@ index 56daba6..2a016d5 100644
    }
  
    async type(entry) {
-@@ -5659,6 +5688,9 @@ async function hasCrlfInIndex({ fs, cache, gitdir, entry }) {
+@@ -5659,6 +5677,9 @@ async function hasCrlfInIndex({ fs, cache, gitdir, entry }) {
    }
  }
  
@@ -383,7 +466,7 @@ index 56daba6..2a016d5 100644
  // A function, not a constant: reading `process` at load time stops tree-shaking
  function trustino() {
    return typeof process !== 'undefined' ? !(process.platform === 'win32') : true
-@@ -5678,6 +5710,9 @@ class GitWalkerFs {
+@@ -5678,6 +5699,9 @@ class GitWalkerFs {
  
      this.configPromise = null;
      this.indexPromise = null;
@@ -393,7 +476,7 @@ index 56daba6..2a016d5 100644
      const walker = this;
      this.ConstructEntry = class WorkdirEntry {
        constructor(fullpath) {
-@@ -5685,6 +5720,7 @@ class GitWalkerFs {
+@@ -5685,6 +5709,7 @@ class GitWalkerFs {
          this._type = false;
          this._mode = false;
          this._modeUnknown = false;
@@ -401,7 +484,7 @@ index 56daba6..2a016d5 100644
          this._stat = false;
          this._content = false;
          this._oid = false;
-@@ -5718,7 +5754,7 @@ class GitWalkerFs {
+@@ -5718,7 +5743,7 @@ class GitWalkerFs {
      const { fs, dir } = this;
      const names = await fs.readdir(join(dir, filepath));
      if (names === null) return null
@@ -410,7 +493,7 @@ index 56daba6..2a016d5 100644
    }
  
    async type(entry) {
-@@ -5745,7 +5781,8 @@ class GitWalkerFs {
+@@ -5745,7 +5770,8 @@ class GitWalkerFs {
          )
        }
        let type = stat.isDirectory() ? 'tree' : 'blob';
@@ -420,7 +503,7 @@ index 56daba6..2a016d5 100644
          type = 'special';
        }
        entry._type = type;
-@@ -5770,14 +5807,15 @@ class GitWalkerFs {
+@@ -5770,14 +5796,15 @@ class GitWalkerFs {
          entry._content = undefined;
        } else {
          let content;
@@ -438,7 +521,7 @@ index 56daba6..2a016d5 100644
            });
          }
          // workaround for a BrowserFS edge case
-@@ -5800,17 +5838,17 @@ class GitWalkerFs {
+@@ -5800,17 +5827,17 @@ class GitWalkerFs {
        const { fs, gitdir, cache } = this;
        let oid;
        // See if we can use the SHA1 hash in the index.
@@ -460,7 +543,7 @@ index 56daba6..2a016d5 100644
              if (!stale) entry._stage = stage || null;
              const content = await entry.content();
              if (content === undefined) {
-@@ -5837,14 +5875,31 @@ class GitWalkerFs {
+@@ -5837,14 +5864,31 @@ class GitWalkerFs {
                  // A refresh renews the cached stats of an unchanged file,
                  // never its mode.
                  const refreshedStats = { ...stats, mode: stage.mode };
@@ -493,7 +576,7 @@ index 56daba6..2a016d5 100644
                  } else {
                    // Queue the refresh so `flush` can write all of them to the
                    // index in one go when the walk is finished.
-@@ -5883,34 +5938,67 @@ class GitWalkerFs {
+@@ -5883,34 +5927,67 @@ class GitWalkerFs {
        for (const { filepath, stage, stats, oid } of refreshQueue) {
          // Only refresh entries that are still the ones we looked at.
          if (index.entriesMap.get(filepath) !== stage) continue
@@ -576,7 +659,7 @@ index 56daba6..2a016d5 100644
    }
  
    // `changed` is true if the file's stats differ from its index entry.
-@@ -5925,18 +6013,26 @@ class GitWalkerFs {
+@@ -5925,18 +6002,26 @@ class GitWalkerFs {
      return { stats, trustMode, changed }
    }
  
@@ -605,7 +688,7 @@ index 56daba6..2a016d5 100644
      return hasCrlfInIndex({ fs, cache, gitdir, entry: stage })
    }
  
-@@ -6266,6 +6362,44 @@ function isFunction(obj) {
+@@ -6266,6 +6351,44 @@ function isFunction(obj) {
    return typeof obj === 'function'
  }
  
@@ -650,7 +733,7 @@ index 56daba6..2a016d5 100644
  // React Native file systems on iOS report a missing file with codes like
  // ENSCOCOAERRORDOMAIN260 instead of ENOENT.
  function isNotFoundError(err) {
-@@ -6314,6 +6448,8 @@ function bindFs(target, fs) {
+@@ -6314,6 +6437,8 @@ function bindFs(target, fs) {
      }
    }
  
@@ -659,7 +742,7 @@ index 56daba6..2a016d5 100644
    // Handle the special cases of `rm` and `cp`
    if (isPromiseFs(fs)) {
      if (fs.cp) target._cp = fs.cp.bind(fs);
-@@ -6394,14 +6530,14 @@ class FileSystem {
+@@ -6394,14 +6519,14 @@ class FileSystem {
      if (buffer == null) return null
      // Convert plain ArrayBuffers to Buffers
      if (typeof buffer !== 'string') {
@@ -676,7 +759,16 @@ index 56daba6..2a016d5 100644
          ) {
            buffer = Buffer.from(converted);
          }
-@@ -7701,7 +7837,7 @@ async function _resolveFilepath({
+@@ -6951,7 +7076,7 @@ async function deflate(buffer) {
+   }
+   return supportsCompressionStream
+     ? browserDeflate(buffer)
+-    : pako.deflate(buffer)
++    : zlib.deflateSync(buffer)
+ }
+ 
+ async function browserDeflate(buffer) {
+@@ -7701,7 +7826,7 @@ async function _resolveFilepath({
        if (pathArray.length === 0) {
          return entry
        } else {
@@ -685,7 +777,7 @@ index 56daba6..2a016d5 100644
            fs,
            cache,
            gitdir,
-@@ -7710,7 +7846,7 @@ async function _resolveFilepath({
+@@ -7710,7 +7835,7 @@ async function _resolveFilepath({
          if (type !== 'tree') {
            throw new ObjectTypeError(oid, type, 'tree', filepath)
          }
@@ -694,7 +786,7 @@ index 56daba6..2a016d5 100644
          return _resolveFilepath({
            fs,
            cache,
-@@ -7758,7 +7894,8 @@ async function _readTree({
+@@ -7758,7 +7883,8 @@ async function _readTree({
    const { tree, oid: treeOid } = await resolveTree({ fs, cache, gitdir, oid });
    const result = {
      oid: treeOid,
@@ -704,7 +796,7 @@ index 56daba6..2a016d5 100644
    };
    return result
  }
-@@ -14455,10 +14592,10 @@ async function accumulateFilesFromOid({
+@@ -14455,10 +14581,10 @@ async function accumulateFilesFromOid({
          gitdir,
          oid: entry.oid,
          filenames,
@@ -717,7 +809,7 @@ index 56daba6..2a016d5 100644
      }
    }
  }
-@@ -18385,14 +18522,12 @@ async function status({
+@@ -18385,14 +18511,12 @@ async function status({
        tree: headTree,
        path: filepath,
      });
@@ -737,7 +829,7 @@ index 56daba6..2a016d5 100644
      );
      // .gitignore governs untracked files. A file in HEAD or in the index is
      // tracked, so canonical git keeps reporting its real state, and
-@@ -18425,54 +18560,65 @@ async function status({
+@@ -18425,54 +18549,65 @@ async function status({
  
      const getWorkdirOid = async () => {
        // With no mode from the file system there is none to compare.
@@ -829,7 +921,7 @@ index 56daba6..2a016d5 100644
                }
              );
 diff --git a/node_modules/isomorphic-git/package.json b/node_modules/isomorphic-git/package.json
-index ad5b2c9..0276f40 100644
+index ad5b2c9..035b124 100644
 --- a/node_modules/isomorphic-git/package.json
 +++ b/node_modules/isomorphic-git/package.json
 @@ -92,18 +92,8 @@
@@ -852,3 +944,15 @@ index ad5b2c9..0276f40 100644
    ],
    "dependencies": {
      "async-lock": "^1.4.1",
+@@ -111,10 +101,7 @@
+     "crc-32": "^1.2.0",
+     "diff3": "0.0.3",
+     "ignore": "^5.1.4",
+-    "minimisted": "^2.0.0",
+-    "pako": "^1.0.10",
+-    "pify": "^4.0.1",
+-    "simple-get": "^4.0.1"
++    "pify": "^4.0.1"
+   },
+   "devDependencies": {
+     "@isomorphic-git/cors-proxy": "^3.0.2",
