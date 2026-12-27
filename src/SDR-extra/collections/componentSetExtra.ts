@@ -28,6 +28,20 @@ const getLogger = (): Logger => {
   return logger;
 };
 
+/** The files do not have to exist. The paths can reach the project through a link, and `projectPath` is one of them. */
+const createPathFilter = (projectPath: string, fsPaths: string[]): ((file: string) => boolean) => {
+  const isIn = (folder: string, file: string): boolean => {
+    const relative = path.relative(folder, file);
+    return relative !== '..' && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative);
+  };
+  const realProjectPath = fs.realpathSync(projectPath);
+  const realFsPaths = fsPaths.map((fsPath) => fs.realpathSync(fsPath));
+  return (file) => {
+    const realFile = path.join(realProjectPath, path.relative(projectPath, file));
+    return fsPaths.some((fsPath) => isIn(fsPath, file)) || realFsPaths.some((fsPath) => isIn(fsPath, realFile));
+  };
+};
+
 export class ComponentSetExtra extends ComponentSet {
   /**
    * Resolve metadata components from git diff <ref> HEAD.
@@ -132,7 +146,10 @@ export class ComponentSetExtra extends ComponentSet {
       registry,
     });
 
+    const isSelected = createPathFilter(project.getPath(), fsPaths);
     for (const component of markedForDelete.getSourceComponents()) {
+      // `include` limits only the components that exist locally.
+      if (![component.xml, component.content].some((file) => file && isSelected(file))) continue;
       components.add(component, component.getDestructiveChangesType());
     }
 

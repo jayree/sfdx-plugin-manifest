@@ -39,6 +39,8 @@ export declare class GitRepo {
     emitStatusWarnings(): Promise<void>;
     private detectMovedFiles;
     private getCommitLog;
+    /** Without the other directories of the project, because `node_modules` can have many more files than the source. */
+    private listWorkingTreeFiles;
     private setPackageDirs;
     private checkLocalGitAutocrlfConfig;
 }

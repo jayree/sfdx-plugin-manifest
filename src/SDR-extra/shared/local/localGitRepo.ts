@@ -182,7 +182,7 @@ export class GitRepo {
   public async listFiles(ref: string): Promise<string[]> {
     const files = ref
       ? await _listFiles({ fs, dir: this.dir, ref, cache: this.cache })
-      : await fs.readdir(this.dir, { recursive: true });
+      : await this.listWorkingTreeFiles();
 
     const normalize = IS_WINDOWS ? ensureWindows : (p: string): string => p;
     return files.map((p) => normalize(path.join(this.dir, p)));
@@ -215,34 +215,29 @@ export class GitRepo {
     ref1: string;
     ref2: string;
   }> {
-    const a = ref.split('.');
-    let ref1: string;
-    let ref2: string | undefined;
-
-    if (a.length === 3 || a.length === 4) {
-      ref1 = a[0];
-      ref2 = a[a.length - 1];
-    } else if (a.length === 1) {
-      ref1 = a[0];
-    } else {
-      throw new Error(`Ambiguous ${util.format('argument%s', ref.length === 1 ? '' : 's')}: ${ref}
+    // A name can contain single dots, but not two in a row.
+    const [from, to, ...rest] = ref.split(/\.{2,}/);
+    if (rest.length || ref.includes('....')) {
+      throw new Error(`Ambiguous arguments: ${ref}
   See more help with --help`);
     }
-
-    if (a.length === 4 && ref2) {
-      ref1 = (
-        await git.findMergeBase({
-          fs,
-          dir: this.dir,
-          oids: [ref2, ref1],
-          cache: this.cache,
-        })
-      )[0] as string;
-    } else {
-      ref1 = await this.resolveSingleRefString(ref1);
+    if (to === undefined) {
+      return { ref1: await this.resolveSingleRefString(from), ref2: '' };
     }
-    ref2 = await this.resolveSingleRefString(ref2);
 
+    // Like Git, take HEAD for an omitted ref.
+    let ref1 = await this.resolveSingleRefString(from || 'HEAD');
+    const ref2 = await this.resolveSingleRefString(to || 'HEAD');
+    if (ref.includes('...')) {
+      const [mergeBase] = (await git.findMergeBase({
+        fs,
+        dir: this.dir,
+        oids: [ref1, ref2],
+        cache: this.cache,
+      })) as string[];
+      if (!mergeBase) throw new Error(`${ref}: no merge base`);
+      ref1 = mergeBase;
+    }
     return { ref1, ref2 };
   }
 
@@ -404,13 +399,13 @@ export class GitRepo {
 
     await Promise.all(getLogMessage(matches).map((message) => this.lifecycle.emitWarning(message)));
 
-    const removeFiles = [
+    const removeFiles = new Set([
       ...matches.fullMatches.values(),
       ...matches.fullMatches.keys(),
       ...matches.deleteOnly.values(),
-    ];
+    ]);
 
-    this.status = this.status.filter((file) => (removeFiles.includes(file[0]) ? false : true));
+    this.status = this.status.filter((file) => !removeFiles.has(file[0]));
   }
 
   private async getCommitLog(ref: string): Promise<{ oid: string; parents: string[] }> {
@@ -429,6 +424,23 @@ export class GitRepo {
   See more help with --help`,
       );
     }
+  }
+
+  /** Without the other directories of the project, because `node_modules` can have many more files than the source. */
+  private async listWorkingTreeFiles(): Promise<string[]> {
+    const lists = await Promise.all(
+      (this.packageDirs.length ? this.packageDirs : ['']).map(async (packageDir) => {
+        try {
+          const files = await fs.readdir(path.join(this.dir, packageDir), { recursive: true });
+          return files.map((file) => path.join(packageDir, file));
+        } catch (error) {
+          if (error instanceof Error && 'code' in error && error.code === 'ENOENT') return [];
+          throw error;
+        }
+      }),
+    );
+    // One package directory can contain another one.
+    return [...new Set(lists.flat())];
   }
 
   private setPackageDirs(packageDirs: NamedPackageDir[]): void {

@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 import assert from 'node:assert/strict';
-import fs, { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import fs, { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Lifecycle } from '@salesforce/core';
@@ -114,6 +114,34 @@ describe('ComponentSetExtra.fromGitDiff', () => {
     assert.deepEqual(componentSet.getTypesOfDestructiveChanges(), [DestructiveChangesType.POST]);
     const destructiveChanges = await componentSet.getObject(DestructiveChangesType.POST);
     assert.deepEqual(destructiveChanges.Package.types, [{ members: ['Removed'], name: 'ApexClass' }]);
+  });
+
+  it('limits destructive changes to the selected source paths', async () => {
+    const dir = await initProject();
+    const classDir = join(dir, 'force-app', 'main', 'default', 'classes');
+    const otherDir = join(dir, 'force-app', 'main', 'default', 'classes-other');
+    await mkdir(otherDir, { recursive: true });
+    await addClass(dir, 'Kept');
+    await addClass(dir, 'Removed');
+    await commit(dir, 'initial commit');
+    await rm(join(classDir, 'Removed.cls'));
+    await rm(join(classDir, 'Removed.cls-meta.xml'));
+    const destructive = async (...fsPaths: string[]): Promise<unknown> => {
+      const componentSet = await withCwd(dir, () => ComponentSetExtra.fromGitDiff({ ref: 'HEAD', fsPaths }));
+      return componentSet.getTypesOfDestructiveChanges().length
+        ? (await componentSet.getObject(DestructiveChangesType.POST)).Package.types
+        : [];
+    };
+    const removed = [{ members: ['Removed'], name: 'ApexClass' }];
+
+    assert.deepEqual(await destructive(otherDir), []);
+    assert.deepEqual(await destructive(join(classDir, 'Kept.cls')), []);
+    assert.deepEqual(await destructive(otherDir, classDir), removed);
+    // Relative, and through a link to the project
+    assert.deepEqual(await destructive('force-app'), removed);
+    const link = `${dir}-link`;
+    await symlink(dir, link, process.platform === 'win32' ? 'junction' : 'dir');
+    assert.deepEqual(await destructive(join(link, 'force-app')), removed);
   });
 
   it('accepts string and string-array ref inputs', async () => {
