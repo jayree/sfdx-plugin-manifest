@@ -1,3 +1,10 @@
+## [6.6.8](https://github.com/jayree/sfdx-plugin-manifest/compare/6.6.7...6.6.8) (2026-12-27)
+
+
+### Bug Fixes
+
+* limit deletions to --source-dir and resolve all commit ranges ([#2643](https://github.com/jayree/sfdx-plugin-manifest/issues/2643)) ([a1f7948](https://github.com/jayree/sfdx-plugin-manifest/commit/a1f7948f4cb319d37ba4798a6e79ce8a9402a9b9))
+
 ## [6.6.7](https://github.com/jayree/sfdx-plugin-manifest/compare/6.6.6...6.6.7) (2026-12-27)
 
 
