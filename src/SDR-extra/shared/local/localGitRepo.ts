@@ -313,6 +313,7 @@ export class GitRepo {
         filepaths: this.packageDirs,
         ignored: true,
         filter: fileFilter(this.packageDirs),
+        skipUnchanged: Boolean(ref2),
       });
 
       // isomorphic-git stores things in unix-style tree.  Convert to windows-style if necessary
