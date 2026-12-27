@@ -45,12 +45,25 @@
  const JOIN_CHAR = '#__#'; // the __ makes it unlikely to be used in metadata names
  type AddAndDeleteFileInfos = Readonly<{ addedInfo: DetectionFileInfo[]; deletedInfo: DetectionFileInfo[] }>;
  type AddAndDeleteFileInfosWithTypes = {
-@@ -47,84 +54,61 @@
+@@ -36,6 +43,8 @@
+   deletedInfo: DetectionFileInfoWithType[];
+ };
+ type AddedAndDeletedFilenames = { added: Set<string>; deleted: Set<string> };
++/** deleted files are read from ref1, added files from ref2 or, without it, from the working tree */
++type ComparedRefs = { ref1?: string; ref2?: string };
+ type StringMapsForMatches = {
+   /** these matches filename=>basename, metadata type/name, and git object hash */
+   fullMatches: StringMap;
+@@ -47,84 +56,66 @@
  export const filenameMatchesToMap =
    (registry: RegistryAccess) =>
    (projectPath: string) =>
 -  (gitDir: string) =>
-   async ({ added, deleted }: AddedAndDeletedFilenames): Promise<StringMapsForMatches> => {
+-  async ({ added, deleted }: AddedAndDeletedFilenames): Promise<StringMapsForMatches> => {
++  async (
++    { added, deleted }: AddedAndDeletedFilenames,
++    { ref1 = 'HEAD', ref2 }: ComparedRefs = {},
++  ): Promise<StringMapsForMatches> => {
 +    if (added.size === 0 || deleted.size === 0) {
 +      return { fullMatches: new Map(), deleteOnly: new Map() };
 +    }
@@ -78,6 +91,8 @@
 -        )
 -      )
 +            localRepo,
++            ref1,
++            ref2,
 +          }),
 +        ),
 +      ),
@@ -157,7 +172,7 @@
    }
    return { addedMap, deletedMap };
  };
-@@ -145,7 +129,7 @@
+@@ -145,7 +136,7 @@
            return [addedValue, deletedValue] as const;
          }
        })
@@ -166,7 +181,7 @@
    );
  
    if (addedMap.size && deletedMap.size) {
-@@ -156,7 +140,7 @@
+@@ -156,7 +147,7 @@
      const deleteOnly = new Map<string, string>(
        Array.from(deletedMapNoHash.entries())
          .filter(([k]) => addedMapNoHash.has(k))
@@ -175,7 +190,7 @@
      );
      return { fullMatches: matches, deleteOnly };
    }
-@@ -165,22 +149,21 @@
+@@ -165,22 +156,36 @@
  
  /** enrich the filenames with basename and oid (hash)  */
  const toFileInfo = async ({
@@ -184,29 +199,44 @@
    added,
    deleted,
 +  localRepo,
++  ref1,
++  ref2,
  }: {
 -  projectPath: string;
 -  gitDir: string;
    added: Set<string>;
    deleted: Set<string>;
 +  localRepo: GitRepo;
++  ref1: string;
++  ref2?: string;
  }): Promise<AddAndDeleteFileInfos> => {
 -  // Track how long it takes to gather the oid information from the git trees
 -
 -  const headRef = await git.resolveRef({ fs, dir: projectPath, gitdir: gitDir, ref: 'HEAD' });
-+  const [headRef, autocrlf] = await Promise.all([localRepo.resolveRef('HEAD'), localRepo.getConfig('core.autocrlf')]);
-+  if (!headRef) {
-+    throw new Error(`Could not resolve HEAD for repository at ${localRepo.dir}`);
-+  }
++  const resolve = async (ref: string): Promise<string> => {
++    const oid = await localRepo.resolveRef(ref);
++    if (!oid) {
++      throw new Error(`Could not resolve ${ref} for repository at ${localRepo.dir}`);
++    }
++    return oid;
++  };
++  const [deletedOid, addedOid, autocrlf] = await Promise.all([
++    resolve(ref1),
++    ref2 ? resolve(ref2) : undefined,
++    localRepo.getConfig('core.autocrlf'),
++  ]);
++  const getHashFromCommit = getHashFromActualFileContents(localRepo);
    const [addedInfo, deletedInfo] = await Promise.all([
 -    await Promise.all(Array.from(added).map(getHashForAddedFile(projectPath))),
 -    await Promise.all(Array.from(deleted).map(getHashFromActualFileContents(gitDir)(projectPath)(headRef))),
-+    Promise.all(Array.from(added).map(getHashForAddedFile(localRepo, autocrlf))),
-+    Promise.all(Array.from(deleted).map(getHashFromActualFileContents(localRepo)(headRef))),
++    Promise.all(
++      Array.from(added).map(addedOid ? getHashFromCommit(addedOid) : getHashForAddedFile(localRepo, autocrlf)),
++    ),
++    Promise.all(Array.from(deleted).map(getHashFromCommit(deletedOid))),
    ]);
  
    return { addedInfo, deletedInfo };
-@@ -191,7 +174,7 @@
+@@ -191,7 +196,7 @@
    const map: StringMap = new Map();
    const ignore: StringMap = new Map();
  
@@ -215,7 +245,7 @@
      const key = toKey(i);
      // If we find a duplicate key, we need to remove it and ignore it in the future.
      // Finding duplicate hash#basename means that we cannot accurately determine where it was moved to or from
-@@ -201,55 +184,54 @@
+@@ -201,55 +206,54 @@
      } else {
        map.set(key, i.filename);
      }
