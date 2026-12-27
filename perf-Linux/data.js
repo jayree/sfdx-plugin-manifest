@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798370881406,
+  "lastUpdate": 1798371682296,
   "repoUrl": "https://github.com/jayree/sfdx-plugin-manifest",
   "entries": {
     "Benchmark": [
@@ -77522,6 +77522,50 @@ window.BENCHMARK_DATA = {
           {
             "name": "eda-GitRepo-linux",
             "value": 232,
+            "unit": "ms"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "jayree.git@icloud.com",
+            "name": "jayree",
+            "username": "jayree"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "f5356ef786eb5522980828102041a08484127ff5",
+          "message": "Merge pull request #2641 from jayree/perf/smaller-bundle\n\nperf: bundle only what isomorphic-git needs",
+          "timestamp": "2026-12-27T12:36:56+01:00",
+          "tree_id": "1f95aed21674f40c4d44758f43ea665b72a19a39",
+          "url": "https://github.com/jayree/sfdx-plugin-manifest/commit/f5356ef786eb5522980828102041a08484127ff5"
+        },
+        "date": 1798371674100,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "eda-ComponentSetExtra-linux",
+            "value": 908,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-GitDiffResolver-linux",
+            "value": 442,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-VirtualTreeContainerExtra-linux",
+            "value": 48,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-GitRepo-linux",
+            "value": 83,
             "unit": "ms"
           }
         ]
