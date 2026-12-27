@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798415174722,
+  "lastUpdate": 1798415930320,
   "repoUrl": "https://github.com/jayree/sfdx-plugin-manifest",
   "entries": {
     "Benchmark": [
@@ -78138,6 +78138,50 @@ window.BENCHMARK_DATA = {
           {
             "name": "eda-GitRepo-linux",
             "value": 113,
+            "unit": "ms"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "jayree.git@icloud.com",
+            "name": "jayree",
+            "username": "jayree"
+          },
+          "committer": {
+            "email": "jayree.git@icloud.com",
+            "name": "jayree",
+            "username": "jayree"
+          },
+          "distinct": true,
+          "id": "43559b2e6defae2e68750538edf2f3fe325ca5d1",
+          "message": "Merge remote-tracking branch 'origin/main' into chore/dependabot-config",
+          "timestamp": "2026-12-28T00:36:31+01:00",
+          "tree_id": "61102b422b0c1f36f93270cc6ac3eca1a8bdc7e7",
+          "url": "https://github.com/jayree/sfdx-plugin-manifest/commit/43559b2e6defae2e68750538edf2f3fe325ca5d1"
+        },
+        "date": 1798415921272,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "eda-ComponentSetExtra-linux",
+            "value": 1174,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-GitDiffResolver-linux",
+            "value": 597,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-VirtualTreeContainerExtra-linux",
+            "value": 29,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-GitRepo-linux",
+            "value": 107,
             "unit": "ms"
           }
         ]
