@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798365374339,
+  "lastUpdate": 1798368694163,
   "repoUrl": "https://github.com/jayree/sfdx-plugin-manifest",
   "entries": {
     "Benchmark": [
@@ -77208,6 +77208,50 @@ window.BENCHMARK_DATA = {
           {
             "name": "eda-GitRepo-win32",
             "value": 155,
+            "unit": "ms"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "jayree.git@icloud.com",
+            "name": "jayree",
+            "username": "jayree"
+          },
+          "committer": {
+            "email": "jayree.git@icloud.com",
+            "name": "jayree",
+            "username": "jayree"
+          },
+          "distinct": true,
+          "id": "83ece6a9f44c082efaae1057182c501a811ce332",
+          "message": "test: compare commits of a long history\n\nThe generated history has many changed files, folders with thousands of\nentries and a large pack. The results are checked against Git.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+          "timestamp": "2026-12-27T11:40:52+01:00",
+          "tree_id": "e468d6e45d9dc27289fcad07a679678aa28d3bcd",
+          "url": "https://github.com/jayree/sfdx-plugin-manifest/commit/83ece6a9f44c082efaae1057182c501a811ce332"
+        },
+        "date": 1798368682285,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "eda-ComponentSetExtra-win32",
+            "value": 2089,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-GitDiffResolver-win32",
+            "value": 1141,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-VirtualTreeContainerExtra-win32",
+            "value": 90,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-GitRepo-win32",
+            "value": 169,
             "unit": "ms"
           }
         ]
