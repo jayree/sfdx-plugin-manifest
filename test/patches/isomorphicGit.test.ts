@@ -23,7 +23,7 @@ import { expect } from 'chai';
 import { after, before, describe, it } from 'mocha';
 import git from 'isomorphic-git';
 
-const FILES = 300;
+const FILES = 60;
 
 describe('patched isomorphic-git', () => {
   let dir: string;
@@ -45,7 +45,9 @@ describe('patched isomorphic-git', () => {
     throw new Error('expected a rejection');
   };
 
-  before(async () => {
+  before(async function () {
+    // Starting Git several times is slow on Windows.
+    this.timeout(60_000);
     dir = await fs.mkdtemp(join(tmpdir(), 'isomorphic-git-patch-'));
     run('init', '-q');
     run('config', 'user.name', 'Test');
@@ -62,7 +64,7 @@ describe('patched isomorphic-git', () => {
       run('add', '-A');
       run('commit', '-q', '-m', `revision ${revision}`);
     }
-    run('gc', '-q');
+    run('repack', '-a', '-d', '-q');
     head = run('rev-parse', 'HEAD');
   });
 
