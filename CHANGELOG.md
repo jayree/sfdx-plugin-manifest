@@ -1,3 +1,10 @@
+## [6.6.7](https://github.com/jayree/sfdx-plugin-manifest/compare/6.6.6...6.6.7) (2026-12-27)
+
+
+### Bug Fixes
+
+* do not run out of memory when comparing large label files ([5bdb184](https://github.com/jayree/sfdx-plugin-manifest/commit/5bdb184ba3fc01855d3ff312cc11fdb362b4ab04))
+
 ## [6.6.6](https://github.com/jayree/sfdx-plugin-manifest/compare/6.6.5...6.6.6) (2026-12-27)
 
 
