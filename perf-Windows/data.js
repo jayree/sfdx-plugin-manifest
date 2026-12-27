@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798107748969,
+  "lastUpdate": 1798364640495,
   "repoUrl": "https://github.com/jayree/sfdx-plugin-manifest",
   "entries": {
     "Benchmark": [
@@ -77120,6 +77120,50 @@ window.BENCHMARK_DATA = {
           {
             "name": "eda-GitRepo-win32",
             "value": 361,
+            "unit": "ms"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "jayree.git@icloud.com",
+            "name": "jayree",
+            "username": "jayree"
+          },
+          "committer": {
+            "email": "jayree.git@icloud.com",
+            "name": "jayree",
+            "username": "jayree"
+          },
+          "distinct": true,
+          "id": "01d544d9dab0074d2a81e23082753e29f363a11c",
+          "message": "perf: read Git objects faster\n\nExtend the isomorphic-git patch:\n\n- keep parsed trees in the cache, readBlob parsed every tree above a file again\n- inflate with zlib instead of pako\n- search the pack index instead of building a map of all its objects\n- skip needless buffer copies and path normalization\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+          "timestamp": "2026-12-27T10:37:04+01:00",
+          "tree_id": "70768ea03876dba7fb4d1332b2490947be393eed",
+          "url": "https://github.com/jayree/sfdx-plugin-manifest/commit/01d544d9dab0074d2a81e23082753e29f363a11c"
+        },
+        "date": 1798364626889,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "eda-ComponentSetExtra-win32",
+            "value": 2922,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-GitDiffResolver-win32",
+            "value": 1664,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-VirtualTreeContainerExtra-win32",
+            "value": 122,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-GitRepo-win32",
+            "value": 196,
             "unit": "ms"
           }
         ]
