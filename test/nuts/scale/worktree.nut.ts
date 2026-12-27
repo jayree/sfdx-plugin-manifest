@@ -21,35 +21,18 @@
  * PERF_SAMPLES     measurements per scenario, the median is reported (default 1)
  * PERF_BASELINE    path of another installed checkout to compare with, measured alternately on the same machine
  */
-import { execFile, execFileSync } from 'node:child_process';
-import { appendFile, copyFile, mkdir, mkdtemp, realpath, rm, utimes, writeFile } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
+import { copyFile, mkdir, mkdtemp, realpath, rm, utimes, writeFile } from 'node:fs/promises';
 import { EOL, tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { promisify } from 'node:util';
+import { join } from 'node:path';
 import { expect } from 'chai';
 import { after, before as beforeAll, describe, it } from 'mocha';
 import { setAutocrlfOnWin32 } from '../../helper/git.js';
+import { COMPONENTS, Comparison, type Variant } from './comparison.js';
 import type { StatusMeasurement } from './statusWorker.js';
 
-const COMPONENTS = Number(process.env.PERF_COMPONENTS ?? 100);
-const SAMPLES = Number(process.env.PERF_SAMPLES ?? 1);
 const FILES = COMPONENTS * 2;
 const CHANGED = Math.ceil(COMPONENTS / 5);
-// A scenario fails if it is this much slower than the baseline.
-const MAX_RATIO = 1.5;
-const MIN_DIFFERENCE_MS = 250;
-
-const root = fileURLToPath(new URL('../../..', import.meta.url));
-const worker = fileURLToPath(new URL('./statusWorker.ts', import.meta.url));
-const tsx = import.meta.resolve('tsx');
-const variants = {
-  current: root,
-  ...(process.env.PERF_BASELINE ? { baseline: resolve(process.env.PERF_BASELINE) } : {}),
-};
-type Variant = 'current' | 'baseline';
-
-const median = (values: number[]): number => values.toSorted((a, b) => a - b)[Math.floor(values.length / 2)];
 
 const inBatches = async (count: number, run: (index: number) => Promise<unknown>): Promise<void> => {
   for (let start = 0; start < count; start += 100) {
@@ -61,7 +44,10 @@ const inBatches = async (count: number, run: (index: number) => Promise<unknown>
 describe('working tree status of a large project', () => {
   let dir: string;
   let savedIndex: string;
-  const samples = new Map<string, Record<Variant, StatusMeasurement[]>>();
+  const comparison = new Comparison<StatusMeasurement>('statusWorker.ts', {
+    'Files read': ({ filesRead }) => filesRead,
+    'in parallel': ({ parallelReads }) => parallelReads,
+  });
 
   const git = (...args: string[]): string =>
     execFileSync('git', args, { cwd: dir, encoding: 'utf8', maxBuffer: 1024 * 1024 * 64 });
@@ -85,44 +71,20 @@ describe('working tree status of a large project', () => {
     await copyFile(join(dir, '.git', 'index'), savedIndex);
   };
 
-  const measure = async (scenario: string, variant: Variant, ref1: string, ref2 = ''): Promise<void> => {
-    const { stdout } = await promisify(execFile)(
-      process.execPath,
-      ['--import', tsx, worker, variants[variant] as string, dir, ref1, ref2],
-      // An own home directory keeps the logs and the global Git config of the machine out of the measurement.
-      { cwd: dir, env: { ...process.env, HOME: join(dir, '..'), USERPROFILE: join(dir, '..') } },
-    );
-    const result = samples.get(scenario) ?? { current: [], baseline: [] };
-    result[variant].push(JSON.parse(stdout) as StatusMeasurement);
-    samples.set(scenario, result);
-  };
+  const measure = (scenario: string, variant: Variant, ref1: string, ref2 = ''): Promise<void> =>
+    comparison.measure(scenario, variant, dir, ref1, ref2);
 
-  // Alternating the variants spreads load changes of the machine over both.
-  const sample = async (run: (variant: Variant) => Promise<void>): Promise<void> => {
-    for (let i = 0; i < SAMPLES; i++) {
-      const order = Object.keys(variants) as Variant[];
-      for (const variant of i % 2 ? order.reverse() : order) {
-        // Every sample starts with the index as Git wrote it.
-        // eslint-disable-next-line no-await-in-loop
-        await copyFile(savedIndex, join(dir, '.git', 'index'));
-        // eslint-disable-next-line no-await-in-loop
-        await run(variant);
-      }
-    }
-  };
+  const sample = (run: (variant: Variant) => Promise<void>): Promise<void> =>
+    comparison.sample(async (variant) => {
+      // Every sample starts with the index as Git wrote it.
+      await copyFile(savedIndex, join(dir, '.git', 'index'));
+      await run(variant);
+    });
 
   const check = (scenario: string, changed: number): StatusMeasurement[] => {
-    const { current, baseline } = samples.get(scenario)!;
-    for (const result of current) expect(result.changed, `${scenario}: changed files`).to.equal(changed);
-    if (baseline.length) {
-      const now = median(current.map(({ ms }) => ms));
-      const before = median(baseline.map(({ ms }) => ms));
-      expect(
-        now > before * MAX_RATIO && now - before > MIN_DIFFERENCE_MS,
-        `${scenario}: ${Math.round(now)} ms, baseline ${Math.round(before)} ms`,
-      ).to.equal(false);
-    }
-    return current;
+    const results = comparison.check(scenario);
+    for (const result of results) expect(result.changed, `${scenario}: changed files`).to.equal(changed);
+    return results;
   };
 
   beforeAll(async () => {
@@ -168,36 +130,7 @@ describe('working tree status of a large project', () => {
 
   after(async () => {
     try {
-      const rows = [...samples].map(([scenario, { current, baseline }]) => {
-        const summarize = (list: StatusMeasurement[]) => ({
-          ms: Math.round(median(list.map(({ ms }) => ms))),
-          filesRead: median(list.map(({ filesRead }) => filesRead)),
-          parallelReads: median(list.map(({ parallelReads }) => parallelReads)),
-        });
-        return { scenario, current: summarize(current), baseline: baseline.length ? summarize(baseline) : undefined };
-      });
-      const cells = (result?: { ms: number; filesRead: number; parallelReads: number }): string =>
-        result ? `${result.ms} ms | ${result.filesRead} (${result.parallelReads})` : '- | -';
-      const report = [
-        `### Working tree status, ${FILES} files, median of ${SAMPLES} (${process.platform})`,
-        '',
-        '| Scenario | Baseline | Files read (parallel) | Current | Files read (parallel) | Speedup |',
-        '| --- | --- | --- | --- | --- | --- |',
-        ...rows.map(
-          ({ scenario, current, baseline }) =>
-            `| ${scenario} | ${cells(baseline)} | ${cells(current)} | ${
-              baseline ? `${(baseline.ms / current.ms).toFixed(2)}x` : '-'
-            } |`,
-        ),
-        '',
-      ].join('\n');
-      // eslint-disable-next-line no-console
-      console.log(report);
-
-      // Not stored for github-action-benchmark. It compares with the previous run, whose runner may be twice as fast.
-      if (process.env.PERF_BASELINE && process.env.GITHUB_STEP_SUMMARY) {
-        await appendFile(process.env.GITHUB_STEP_SUMMARY, report);
-      }
+      await comparison.report(`Working tree status, ${FILES} files`);
     } finally {
       if (dir) await rm(join(dir, '..'), { recursive: true, force: true, maxRetries: 5 });
     }

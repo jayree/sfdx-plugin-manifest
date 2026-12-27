@@ -124,15 +124,21 @@ describe('installed package', () => {
 
   it('packs only the needed files of the bundled dependencies', () => {
     const files = pack.files.map(({ path }) => path);
-    expect(files).to.include.members([
-      'lib/index.js',
-      'messages/gitdiff.md',
-      'node_modules/isomorphic-git/index.cjs',
-      'node_modules/pako/index.js',
+    expect(files).to.include.members(['lib/index.js', 'messages/gitdiff.md', 'node_modules/isomorphic-git/index.cjs']);
+    // Exactly what `index.cjs` of isomorphic-git loads. The patch removes the dependencies it does not need.
+    const bundled = new Set(files.flatMap((file) => /^node_modules\/((?:@[^/]+\/)?[^/]+)/.exec(file)?.[1] ?? []));
+    expect([...bundled].toSorted()).to.deep.equal([
+      'async-lock',
+      'clean-git-ref',
+      'crc-32',
+      'diff3',
+      'ignore',
+      'isomorphic-git',
+      'pify',
     ]);
-    expect(
-      files.filter((file) => /^node_modules\/(isomorphic-git|pako)\/.*(\.map|\.umd\.min\.js|dist\/.*)$/.test(file)),
-    ).to.deep.equal([]);
+    expect(files.filter((file) => /^node_modules\/isomorphic-git\/.*(\.map|\.umd\.min\.js)$/.test(file))).to.deep.equal(
+      [],
+    );
     expect(pack.size, 'tarball size').to.be.lessThan(1_000_000);
   });
 
