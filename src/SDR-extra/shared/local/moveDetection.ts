@@ -44,6 +44,8 @@ type AddAndDeleteFileInfosWithTypes = {
   deletedInfo: DetectionFileInfoWithType[];
 };
 type AddedAndDeletedFilenames = { added: Set<string>; deleted: Set<string> };
+/** deleted files are read from ref1, added files from ref2 or, without it, from the working tree */
+type ComparedRefs = { ref1?: string; ref2?: string };
 type StringMapsForMatches = {
   /** these matches filename=>basename, metadata type/name, and git object hash */
   fullMatches: StringMap;
@@ -55,7 +57,10 @@ type StringMapsForMatches = {
 export const filenameMatchesToMap =
   (registry: RegistryAccess) =>
   (projectPath: string) =>
-  async ({ added, deleted }: AddedAndDeletedFilenames): Promise<StringMapsForMatches> => {
+  async (
+    { added, deleted }: AddedAndDeletedFilenames,
+    { ref1 = 'HEAD', ref2 }: ComparedRefs = {},
+  ): Promise<StringMapsForMatches> => {
     if (added.size === 0 || deleted.size === 0) {
       return { fullMatches: new Map(), deleteOnly: new Map() };
     }
@@ -77,6 +82,8 @@ export const filenameMatchesToMap =
             added,
             deleted,
             localRepo,
+            ref1,
+            ref2,
           }),
         ),
       ),
@@ -183,18 +190,33 @@ const toFileInfo = async ({
   added,
   deleted,
   localRepo,
+  ref1,
+  ref2,
 }: {
   added: Set<string>;
   deleted: Set<string>;
   localRepo: GitRepo;
+  ref1: string;
+  ref2?: string;
 }): Promise<AddAndDeleteFileInfos> => {
-  const [headRef, autocrlf] = await Promise.all([localRepo.resolveRef('HEAD'), localRepo.getConfig('core.autocrlf')]);
-  if (!headRef) {
-    throw new Error(`Could not resolve HEAD for repository at ${localRepo.dir}`);
-  }
+  const resolve = async (ref: string): Promise<string> => {
+    const oid = await localRepo.resolveRef(ref);
+    if (!oid) {
+      throw new Error(`Could not resolve ${ref} for repository at ${localRepo.dir}`);
+    }
+    return oid;
+  };
+  const [deletedOid, addedOid, autocrlf] = await Promise.all([
+    resolve(ref1),
+    ref2 ? resolve(ref2) : undefined,
+    localRepo.getConfig('core.autocrlf'),
+  ]);
+  const getHashFromCommit = getHashFromActualFileContents(localRepo);
   const [addedInfo, deletedInfo] = await Promise.all([
-    Promise.all(Array.from(added).map(getHashForAddedFile(localRepo, autocrlf))),
-    Promise.all(Array.from(deleted).map(getHashFromActualFileContents(localRepo)(headRef))),
+    Promise.all(
+      Array.from(added).map(addedOid ? getHashFromCommit(addedOid) : getHashForAddedFile(localRepo, autocrlf)),
+    ),
+    Promise.all(Array.from(deleted).map(getHashFromCommit(deletedOid))),
   ]);
 
   return { addedInfo, deletedInfo };

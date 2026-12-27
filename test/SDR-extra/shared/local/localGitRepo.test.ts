@@ -211,6 +211,28 @@ describe('GitRepo', () => {
     );
   });
 
+  it('resolves ancestor counts like Git', async () => {
+    const dir = await initGitRepo();
+    const commits: string[] = [];
+    for (let i = 0; i < 13; i++) {
+      // eslint-disable-next-line no-await-in-loop
+      commits.unshift(await commitFile(dir, 'force-app/file.txt', `revision ${i}`, `commit ${i}`));
+    }
+    const repo = GitRepo.getInstance({ dir });
+
+    assert.equal(await repo.resolveSingleRefString('HEAD~10'), commits[10]);
+    assert.equal(await repo.resolveSingleRefString('HEAD~12'), commits[12]);
+    assert.equal(await repo.resolveSingleRefString('HEAD~10^'), commits[11]);
+    assert.equal(await repo.resolveSingleRefString('HEAD~0'), commits[0]);
+    assert.equal(await repo.resolveSingleRefString('HEAD^0~2'), commits[2]);
+    assert.deepEqual(await repo.resolveMultiRefString('HEAD~11..HEAD~1'), { ref1: commits[11], ref2: commits[1] });
+    // Older than the first commit
+    for (const ref of ['HEAD~13', 'HEAD~14', 'HEAD~20', 'HEAD~12^^']) {
+      // eslint-disable-next-line no-await-in-loop
+      await assert.rejects(async () => repo.resolveSingleRefString(ref), /ambiguous argument/, ref);
+    }
+  });
+
   it('throws a helpful error when a ref cannot be resolved', async () => {
     const dir = await initGitRepo();
     const repo = GitRepo.getInstance({ dir });
@@ -383,6 +405,54 @@ describe('GitRepo', () => {
 
     assert.deepEqual(status, []);
     assert.deepEqual(warnings, [`The file ${oldPath} moved to ${newPath} was ignored.`]);
+  });
+
+  it('detects moves between two commits from the content of these commits', async () => {
+    const dir = await initGitRepo();
+    const classes = join('force-app', 'main', 'default', 'classes');
+    const other = join('force-app', 'other', 'default', 'classes');
+    const move = async (name: string, body: string): Promise<void> => {
+      await rm(join(dir, classes, name));
+      await git.remove({ fs, dir, filepath: `force-app/main/default/classes/${name}` });
+      await writeApexClass(join(dir, other, name), body);
+      await git.add({ fs, dir, filepath: `force-app/other/default/classes/${name}` });
+    };
+    await commitFile(dir, 'force-app/main/default/classes/Moved.cls', 'public class Moved {}', 'first class');
+    const ref1 = await commitFile(
+      dir,
+      'force-app/main/default/classes/Changed.cls',
+      'public class Changed {}',
+      'second class',
+    );
+    await move('Moved.cls', 'public class Moved {}');
+    await move('Changed.cls', 'public class Changed { void changed() {} }');
+    const ref2 = await commitFile(dir, 'README.md', 'moved', 'move the classes');
+    // Neither HEAD nor the working tree has the files of the compared commits any more.
+    await rm(join(dir, other), { recursive: true });
+    await git.remove({ fs, dir, filepath: 'force-app/other/default/classes/Moved.cls' });
+    await git.remove({ fs, dir, filepath: 'force-app/other/default/classes/Changed.cls' });
+    await commitFile(dir, 'README.md', 'removed', 'remove the classes');
+    await git.setConfig({ fs, dir, path: 'core.autocrlf', value: 'input' });
+    const warnings: string[] = [];
+    const repo = GitRepo.getInstance({
+      dir,
+      packageDirs: [{ name: 'force-app', path: 'force-app', fullPath: join(dir, 'force-app') }],
+    });
+    Object.assign(repo, {
+      lifecycle: {
+        emitWarning: async (message: string): Promise<void> => {
+          warnings.push(message);
+        },
+      },
+    });
+
+    const status = await repo.getStatus(ref1, ref2);
+
+    assert.deepEqual(status, [[join(dir, other, 'Changed.cls'), 0, 2, 2]]);
+    assert.deepEqual(warnings, [
+      `The file ${join(dir, classes, 'Moved.cls')} moved to ${join(dir, other, 'Moved.cls')} was ignored.`,
+      `The file ${join(dir, classes, 'Changed.cls')} moved to ${join(dir, other, 'Changed.cls')} and modified was processed.`,
+    ]);
   });
 
   it('removes source behavior option beta metadata xml moves', async () => {
