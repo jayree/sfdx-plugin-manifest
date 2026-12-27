@@ -37,10 +37,9 @@ import {
   ensurePosix,
   toFilenames,
 } from '@salesforce/source-tracking/lib/shared/local/functions.js';
-import { getMatches } from '@salesforce/source-tracking/lib/shared/local/moveDetection.js';
 import { parseMetadataXml } from '@salesforce/source-deploy-retrieve/lib/src/utils/index.js';
 import { statusMatrix } from '../../api/statusMatrix.js';
-import { filenameMatchesToMap, getLogMessage } from './moveDetection.js';
+import { filenameMatchesToMap, getLogMessage, getMatches } from './moveDetection.js';
 
 const ensureWindows = (filepath: string): string => path.win32.normalize(filepath);
 
@@ -255,32 +254,28 @@ export class GitRepo {
       return (await this.getCommitLog(ref)).oid;
     }
 
-    const firstIndex = [ref.indexOf('^'), ref.indexOf('~')].filter((a) => a >= 0).reduce((a, b) => Math.min(a, b));
-    let ipath = ref.substring(firstIndex);
-    let resolvedRef: string | undefined = ref.substring(0, firstIndex);
-    while (ipath.length && resolvedRef !== undefined) {
-      if (ipath.startsWith('^')) {
-        ipath = ipath.substring(1);
-        let next = Number(ipath.substring(0, 1));
-        ipath = next ? ipath.substring(1) : ipath;
-        next = next ? next : 1;
+    const unknownRevision = new Error(`ambiguous argument '${ref}': unknown revision or path not in the working tree.`);
+    const firstIndex = ref.search(/[~^]/);
+    const operators = ref.substring(firstIndex);
+    if (!/^([~^]\d*)+$/.test(operators)) throw unknownRevision;
+
+    let resolvedRef = ref.substring(0, firstIndex);
+    for (const [, operator, digits] of operators.matchAll(/([~^])(\d*)/g)) {
+      const count = digits ? Number(digits) : 1;
+      if (count === 0) {
         // eslint-disable-next-line no-await-in-loop
-        resolvedRef = (await this.getCommitLog(resolvedRef)).parents[next - 1];
-      } else if (ipath.startsWith('~')) {
-        ipath = ipath.substring(1);
-        let next = Number(ipath.substring(0, 1));
-        ipath = next ? ipath.substring(1) : ipath;
-        next = next ? next : 1;
-        for (let index = 0; index <= next - 1; index++) {
-          // eslint-disable-next-line no-await-in-loop
-          resolvedRef = (await this.getCommitLog(resolvedRef)).parents[0];
-        }
-      } else {
-        resolvedRef = undefined;
+        resolvedRef = (await this.getCommitLog(resolvedRef)).oid;
+        continue;
       }
-    }
-    if (resolvedRef === undefined) {
-      throw new Error(`ambiguous argument '${ref}': unknown revision or path not in the working tree.`);
+      // `~2` is the first parent of the first parent, `^2` the second parent
+      const [steps, parent] = operator === '~' ? [count, 0] : [1, count - 1];
+      for (let step = 0; step < steps; step++) {
+        // eslint-disable-next-line no-await-in-loop
+        const next = (await this.getCommitLog(resolvedRef)).parents[parent];
+        // Without a ref, the next lookup would start at HEAD again.
+        if (!next) throw unknownRevision;
+        resolvedRef = next;
+      }
     }
     return resolvedRef;
   }
@@ -332,7 +327,7 @@ export class GitRepo {
         row[STAGE],
       ]);
 
-      await this.detectMovedFiles();
+      await this.detectMovedFiles(ref1, ref2);
       await this.emitStatusWarnings();
     } catch (e) {
       redirectToCliRepoError(e);
@@ -381,7 +376,7 @@ export class GitRepo {
     await Promise.all(getWarningPromises(warningMessages));
   }
 
-  private async detectMovedFiles(): Promise<void> {
+  private async detectMovedFiles(ref1: string, ref2?: string): Promise<void> {
     const matchingFiles = getMatches(this.status);
     if (!matchingFiles.added.size || !matchingFiles.deleted.size) return;
 
@@ -398,7 +393,7 @@ export class GitRepo {
       }
     }
 
-    const matches = await filenameMatchesToMap(this.registry)(this.dir)(matchingFiles);
+    const matches = await filenameMatchesToMap(this.registry)(this.dir)(matchingFiles, { ref1, ref2 });
 
     sourceBehaviorOptionsBetaMatches.forEach((key: string, value: string) => {
       matches.fullMatches.set(key, value);
