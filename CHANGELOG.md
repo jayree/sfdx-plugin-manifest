@@ -1,3 +1,10 @@
+## [6.6.6](https://github.com/jayree/sfdx-plugin-manifest/compare/6.6.5...6.6.6) (2026-12-27)
+
+
+### Bug Fixes
+
+* resolve ancestors and moved files when comparing commits ([8d22aec](https://github.com/jayree/sfdx-plugin-manifest/commit/8d22aec2cbb4502d9bdb988ceb181b237c776a9b))
+
 ## [6.6.5](https://github.com/jayree/sfdx-plugin-manifest/compare/6.6.4...6.6.5) (2026-12-27)
 
 
