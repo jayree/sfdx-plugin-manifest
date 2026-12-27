@@ -1,3 +1,10 @@
+## [6.6.5](https://github.com/jayree/sfdx-plugin-manifest/compare/6.6.4...6.6.5) (2026-12-27)
+
+
+### Performance Improvements
+
+* read Git objects faster and bundle less ([#2639](https://github.com/jayree/sfdx-plugin-manifest/issues/2639)) ([d9eb0f9](https://github.com/jayree/sfdx-plugin-manifest/commit/d9eb0f92b9db88137a91cf21447bc180415f6950))
+
 ## [6.6.4](https://github.com/jayree/sfdx-plugin-manifest/compare/6.6.3...6.6.4) (2026-12-24)
 
 
