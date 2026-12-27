@@ -1,3 +1,11 @@
+## [6.6.10](https://github.com/jayree/sfdx-plugin-manifest/compare/6.6.9...6.6.10) (2026-12-27)
+
+
+### Bug Fixes
+
+* **deps:** bump fast-deep-equal from 3.1.3 to 3.1.5 ([#2645](https://github.com/jayree/sfdx-plugin-manifest/issues/2645)) ([1f73ac0](https://github.com/jayree/sfdx-plugin-manifest/commit/1f73ac0c1b202d96ef72aa37c27bf648db90e339))
+  *   Objects with `valueOf` or `toString` data and objects without a prototype are compared by their properties instead of throwing a TypeError ([#111](https://redirect.github.com/epoberezkin/fast-deep-equal/issues/111), [#141](https://redirect.github.com/epoberezkin/fast-deep-equal/issues/141)).
+
 ## [6.6.9](https://github.com/jayree/sfdx-plugin-manifest/compare/6.6.8...6.6.9) (2026-12-27)
 
 
