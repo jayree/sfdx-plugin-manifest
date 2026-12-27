@@ -37,10 +37,9 @@ import {
   ensurePosix,
   toFilenames,
 } from '@salesforce/source-tracking/lib/shared/local/functions.js';
-import { getMatches } from '@salesforce/source-tracking/lib/shared/local/moveDetection.js';
 import { parseMetadataXml } from '@salesforce/source-deploy-retrieve/lib/src/utils/index.js';
 import { statusMatrix } from '../../api/statusMatrix.js';
-import { filenameMatchesToMap, getLogMessage } from './moveDetection.js';
+import { filenameMatchesToMap, getLogMessage, getMatches } from './moveDetection.js';
 
 const ensureWindows = (filepath: string): string => path.win32.normalize(filepath);
 

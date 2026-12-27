@@ -25,11 +25,12 @@ import {
 } from '@salesforce/source-deploy-retrieve';
 import { isDefined } from '@salesforce/source-tracking/lib/shared/guards.js';
 import { uniqueArrayConcat } from '@salesforce/source-tracking/lib/shared/functions.js';
-import { IS_WINDOWS } from '@salesforce/source-tracking/lib/shared/local/functions.js';
+import { IS_WINDOWS, isAdded, isDeleted, toFilenames } from '@salesforce/source-tracking/lib/shared/local/functions.js';
 import {
   AddAndDeleteMaps,
   DetectionFileInfo,
   DetectionFileInfoWithType,
+  StatusRow,
   StringMap,
 } from '@salesforce/source-tracking/lib/shared/local/types.js';
 import { GitRepo } from './localGitRepo.js';
@@ -88,6 +89,36 @@ export const filenameMatchesToMap =
       ),
     );
   };
+
+/** compare delete and adds from git.status, matching basenames of the files.  returns early when there's nothing to match */
+export const getMatches = (status: StatusRow[]): AddedAndDeletedFilenames => {
+  // We check for moved files in incremental steps and exit as early as we can to avoid any performance degradation
+  // Deleted files will be more rare than added files, so we'll check them first and exit early if there are none
+  const emptyResult = { added: new Set<string>(), deleted: new Set<string>() };
+  const deletedFiles = status.filter(isDeleted);
+  if (!deletedFiles.length) return emptyResult;
+
+  const addedFiles = status.filter(isAdded);
+  if (!addedFiles.length) return emptyResult;
+
+  // Both arrays have contents, look for matching basenames
+  const addedFilenames = toFilenames(addedFiles);
+  const deletedFilenames = toFilenames(deletedFiles);
+
+  // Build Sets of basenames for added and deleted files for quick lookups
+  const addedBasenames = new Set(addedFilenames.map((filename) => path.basename(filename)));
+  const deletedBasenames = new Set(deletedFilenames.map((filename) => path.basename(filename)));
+
+  // TODO: when node 22 is everywhere, we can use Set.prototype.intersection
+  // Again, we filter over the deleted files first and exit early if there are no filename matches
+  const deletedFilenamesWithMatches = new Set(deletedFilenames.filter((f) => addedBasenames.has(path.basename(f))));
+  if (!deletedFilenamesWithMatches.size) return emptyResult;
+
+  const addedFilenamesWithMatches = new Set(addedFilenames.filter((f) => deletedBasenames.has(path.basename(f))));
+  if (!addedFilenamesWithMatches.size) return emptyResult;
+
+  return { added: addedFilenamesWithMatches, deleted: deletedFilenamesWithMatches };
+};
 
 export const getLogMessage = (matches: StringMapsForMatches): string[] => [
   ...[...matches.fullMatches.entries()].map(
