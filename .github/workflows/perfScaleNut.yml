@@ -48,6 +48,12 @@ jobs:
           PERF_COMPONENTS: 5000
           PERF_SAMPLES: 5
           PERF_BASELINE: baseline
+      - name: Compare commits of a long history with main
+        run: yarn mocha test/nuts/scale/history.nut.ts --timeout 1800000
+        env:
+          PERF_COMPONENTS: 2000
+          PERF_SAMPLES: 3
+          PERF_BASELINE: baseline
 
       # Run `github-action-benchmark` action
       - name: Store benchmark result
