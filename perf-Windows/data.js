@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798369823866,
+  "lastUpdate": 1798370536482,
   "repoUrl": "https://github.com/jayree/sfdx-plugin-manifest",
   "entries": {
     "Benchmark": [
@@ -77340,6 +77340,50 @@ window.BENCHMARK_DATA = {
           {
             "name": "eda-GitRepo-win32",
             "value": 249,
+            "unit": "ms"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "jayree.git@icloud.com",
+            "name": "jayree",
+            "username": "jayree"
+          },
+          "committer": {
+            "email": "jayree.git@icloud.com",
+            "name": "jayree",
+            "username": "jayree"
+          },
+          "distinct": true,
+          "id": "d63119f3fc8fa1052a7941665fd811da62812a1e",
+          "message": "perf: bundle only what isomorphic-git needs\n\n- isomorphic-git uses zlib of Node.js instead of pako to index packs\n- minimisted and simple-get are not bundled any more, index.cjs does not\n  load them\n- getMatches is part of the plugin, so a second, unpatched isomorphic-git\n  is not loaded through source-tracking\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+          "timestamp": "2026-12-27T12:14:10+01:00",
+          "tree_id": "1f95aed21674f40c4d44758f43ea665b72a19a39",
+          "url": "https://github.com/jayree/sfdx-plugin-manifest/commit/d63119f3fc8fa1052a7941665fd811da62812a1e"
+        },
+        "date": 1798370523684,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "eda-ComponentSetExtra-win32",
+            "value": 1966,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-GitDiffResolver-win32",
+            "value": 1168,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-VirtualTreeContainerExtra-win32",
+            "value": 93,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-GitRepo-win32",
+            "value": 161,
             "unit": "ms"
           }
         ]
