@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798407586788,
+  "lastUpdate": 1798408668722,
   "repoUrl": "https://github.com/jayree/sfdx-plugin-manifest",
   "entries": {
     "Benchmark": [
@@ -77918,6 +77918,50 @@ window.BENCHMARK_DATA = {
           {
             "name": "eda-GitRepo-linux",
             "value": 103,
+            "unit": "ms"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "49699333+dependabot[bot]@users.noreply.github.com",
+            "name": "dependabot[bot]",
+            "username": "dependabot[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "5647dc949f47060377a2b8ca016d6265ef837165",
+          "message": "fix(deps): bump fast-deep-equal from 3.1.3 to 3.1.5\n\nBumps [fast-deep-equal](https://github.com/epoberezkin/fast-deep-equal) from 3.1.3 to 3.1.5.\n- [Release notes](https://github.com/epoberezkin/fast-deep-equal/releases)\n- [Commits](https://github.com/epoberezkin/fast-deep-equal/compare/v3.1.3...v3.1.5)\n\n---\nupdated-dependencies:\n- dependency-name: fast-deep-equal\n  dependency-version: 3.1.5\n  dependency-type: direct:production\n  update-type: version-update:semver-patch\n...\n\nSigned-off-by: dependabot[bot] <support@github.com>",
+          "timestamp": "2026-12-27T21:49:43Z",
+          "tree_id": "bf329bd237a2300f411d6c310a18349b6bf8c947",
+          "url": "https://github.com/jayree/sfdx-plugin-manifest/commit/5647dc949f47060377a2b8ca016d6265ef837165"
+        },
+        "date": 1798408660037,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "eda-ComponentSetExtra-linux",
+            "value": 861,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-GitDiffResolver-linux",
+            "value": 410,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-VirtualTreeContainerExtra-linux",
+            "value": 22,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-GitRepo-linux",
+            "value": 71,
             "unit": "ms"
           }
         ]
