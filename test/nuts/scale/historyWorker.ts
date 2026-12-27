@@ -122,7 +122,12 @@ const measurement: HistoryMeasurement = {
     deleted: repo.getDeleteFilenames().map(toPosix),
     contents,
     manifest: componentSet && countMembers(await componentSet.getObject()),
-    destructive: componentSet && countMembers(await componentSet.getObject('post')),
+    // Without destructive changes, `getObject('post')` returns the manifest.
+    destructive:
+      componentSet &&
+      (componentSet.getTypesOfDestructiveChanges().includes('post')
+        ? countMembers(await componentSet.getObject('post'))
+        : {}),
   },
 };
 process.stdout.write(JSON.stringify(measurement));

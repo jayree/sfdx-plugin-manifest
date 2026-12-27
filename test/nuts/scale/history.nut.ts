@@ -43,8 +43,12 @@ const FIELDS = 10;
 const OBJECTS = Math.ceil(COMPONENTS / FIELDS);
 const ASSETS = Math.ceil(COMPONENTS / 50);
 const ASSET_BYTES = 400 * 1024;
+// All in one file. The time grew with the square of this number when each label parsed the whole file.
+const LABELS = 500;
+const CHANGED_LABELS = 10;
 
 const SOURCE = 'force-app/main/default';
+const LABELS_FILE = `${SOURCE}/labels/CustomLabels.labels-meta.xml`;
 const classFile = (name: string): string => `${SOURCE}/classes/${name}.cls`;
 const fieldFile = (object: number, field: number): string =>
   `${SOURCE}/objects/Object${object}__c/fields/Field${field}__c.field-meta.xml`;
@@ -80,6 +84,21 @@ const fieldBody = (field: number, revision: number): string =>
     '  <length>255</length>',
     '  <type>Text</type>',
   );
+const labelsBody = (revision: number): string =>
+  xml(
+    'CustomLabels',
+    ...Array.from({ length: LABELS }, (_, label) =>
+      [
+        '  <labels>',
+        `    <fullName>Label${label}</fullName>`,
+        '    <language>en_US</language>',
+        '    <protected>false</protected>',
+        `    <shortDescription>Label ${label}</shortDescription>`,
+        `    <value>${'Some text. '.repeat(15)}Revision ${label < CHANGED_LABELS ? revision : 0}</value>`,
+        '  </labels>',
+      ].join('\n'),
+    ),
+  );
 // Always the same bytes, and Git cannot compress them.
 const asset = (index: number): Buffer =>
   createCipheriv('aes-128-ctr', Buffer.alloc(16, index), Buffer.alloc(16)).update(Buffer.alloc(ASSET_BYTES));
@@ -92,9 +111,11 @@ function* history(): Generator<Buffer> {
   };
   const file = (path: string, content: string | Buffer): Buffer =>
     Buffer.concat([Buffer.from(`M 100644 inline ${path}\n`), data(content)]);
-  const commit = (number: number): Buffer =>
+  const commit = (number: number, branch = 'main'): Buffer =>
     Buffer.concat([
-      Buffer.from(`commit refs/heads/main\ncommitter Perf Test <perf@example.com> ${1_700_000_000 + number} +0000\n`),
+      Buffer.from(
+        `commit refs/heads/${branch}\ncommitter Perf Test <perf@example.com> ${1_700_000_000 + number} +0000\n`,
+      ),
       data(`commit ${number}`),
     ]);
   const addClass = (name: string): Buffer =>
@@ -124,6 +145,13 @@ function* history(): Generator<Buffer> {
     const path = classFile(`Generated${i}`);
     yield Buffer.from(`D ${path}\nD ${path}-meta.xml\n`);
   }
+
+  // On its own branch, to not be part of the other comparisons.
+  yield commit(COMMITS + 1, 'labels');
+  yield Buffer.from('from refs/heads/main\n');
+  yield file(LABELS_FILE, labelsBody(0));
+  yield commit(COMMITS + 2, 'labels');
+  yield file(LABELS_FILE, labelsBody(1));
 }
 
 describe('commits of a large project with a long history', () => {
@@ -167,6 +195,9 @@ describe('commits of a large project with a long history', () => {
     const commits = [ref1, ref2].map((ref) => git('rev-parse', ref)) as [string, string];
     const { contents, ...files } = expected(...commits);
     const classes = (paths: string[]): number => paths.filter((path) => path.endsWith('.cls')).length;
+    // A manifest has no types without members.
+    const members = (types: Record<string, number>): Record<string, number> =>
+      Object.fromEntries(Object.entries(types).filter(([, count]) => count));
     const fields = files.modified.filter((path) => path.endsWith('.field-meta.xml')).length;
 
     await comparison.sample((variant) =>
@@ -183,11 +214,14 @@ describe('commits of a large project with a long history', () => {
       comparison.measure(`${scenario}: create manifest`, variant, dir, 'resolve', ...commits),
     );
     for (const { result } of comparison.check(`${scenario}: create manifest`)) {
-      expect(result.manifest).to.deep.equal({
-        ApexClass: classes(files.added) + classes(files.modified),
-        ...(fields ? { CustomField: fields } : {}),
-      });
-      expect(result.destructive).to.deep.equal({ ApexClass: classes(files.deleted) });
+      expect(result.manifest).to.deep.equal(
+        members({
+          ApexClass: classes(files.added) + classes(files.modified),
+          CustomField: fields,
+          CustomLabel: files.modified.includes(LABELS_FILE) ? CHANGED_LABELS : 0,
+        }),
+      );
+      expect(result.destructive).to.deep.equal(members({ ApexClass: classes(files.deleted) }));
     }
   };
 
@@ -228,5 +262,9 @@ describe('commits of a large project with a long history', () => {
 
   it('compares the first commit with the last one', async () => {
     await compare('release', `HEAD~${COMMITS}`, 'HEAD');
+  });
+
+  it('compares a changed file with many labels', async () => {
+    await compare('labels', 'labels~1', 'labels');
   });
 });
