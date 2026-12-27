@@ -37,3 +37,16 @@ jobs:
       fail-fast: false
     with:
       os: ${{ matrix.os }}
+  # The only required check of this workflow. It must run even if a job fails, because GitHub counts a skipped required check as passed.
+  tests-ok:
+    if: always()
+    needs: [release-hooks, yarn-lockfile-check, linux-unit-tests, windows-unit-tests, nuts]
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Check that all test jobs succeeded
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<< "$NEEDS"
+          jq -e 'length > 0 and all(.[]; .result == "success")' <<< "$NEEDS" > /dev/null
