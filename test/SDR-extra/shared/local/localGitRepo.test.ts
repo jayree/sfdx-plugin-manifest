@@ -102,6 +102,67 @@ describe('GitRepo', () => {
       async () => repo.resolveMultiRefString('main..HEAD..extra'),
       /Ambiguous arguments: main\.\.HEAD\.\.extra/,
     );
+    await assert.rejects(
+      async () => repo.resolveMultiRefString('main....HEAD'),
+      /Ambiguous arguments: main\.\.\.\.HEAD/,
+    );
+  });
+
+  it('lists only the package directories of the working tree', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'sfdx-plugin-manifest-local-repo-'));
+    const filepath = join(dir, 'force-app', 'classes', 'MyClass.cls');
+    await writeApexClass(filepath, 'public class MyClass {}');
+    await writeApexClass(join(dir, 'node_modules', 'some-package', 'index.js'), '');
+    const repo = GitRepo.getInstance({
+      dir,
+      packageDirs: ['force-app', 'missing'].map((name) => ({ name, path: name, fullPath: join(dir, name) })),
+    });
+
+    assert.deepEqual((await repo.listFiles('')).toSorted(), [join(dir, 'force-app', 'classes'), filepath]);
+  });
+
+  it('resolves both refs of a range', async () => {
+    const dir = await initGitRepo();
+    const base = await commitFile(dir, 'file.txt', 'base', 'base');
+    await git.tag({ fs, dir, ref: '1.0.0' });
+    await git.branch({ fs, dir, ref: 'release/1.1' });
+    const main = await commitFile(dir, 'file.txt', 'main', 'main');
+    const mainBranch = (await git.currentBranch({ fs, dir }))!;
+    await git.checkout({ fs, dir, ref: 'release/1.1' });
+    const release = await commitFile(dir, 'file.txt', 'release', 'release');
+    const repo = GitRepo.getInstance({ dir });
+
+    for (const [range, ref1, ref2] of [
+      ['1.0.0', base, ''],
+      ['1.0.0..release/1.1', base, release],
+      [`${mainBranch}..release/1.1`, main, release],
+      // Three dots start at the merge base
+      [`${mainBranch}...release/1.1`, base, release],
+      ['1.0.0...HEAD', base, release],
+      ['HEAD~1...HEAD', base, release],
+      // An omitted ref is HEAD
+      ['1.0.0..', base, release],
+      [`..${mainBranch}`, release, main],
+    ]) {
+      // eslint-disable-next-line no-await-in-loop
+      assert.deepEqual(await repo.resolveMultiRefString(range), { ref1, ref2 }, range);
+    }
+  });
+
+  it('rejects a three dot range of unrelated histories', async () => {
+    const dir = await initGitRepo();
+    const first = await commitFile(dir, 'file.txt', 'first', 'first');
+    const unrelated = await git.commit({
+      fs,
+      dir,
+      author: { name: 'Unit Test', email: 'unit@example.com' },
+      message: 'unrelated',
+      parent: [],
+      ref: 'refs/heads/unrelated',
+    });
+    const repo = GitRepo.getInstance({ dir });
+
+    await assert.rejects(async () => repo.resolveMultiRefString(`${first}...${unrelated}`), /no merge base/);
   });
 
   it('emits warnings for status rows that need user attention', async () => {

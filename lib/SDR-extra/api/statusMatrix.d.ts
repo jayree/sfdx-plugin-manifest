@@ -144,10 +144,13 @@ import { type FsClient, StatusRow } from 'isomorphic-git';
  * of recomputing the SHA1 on subsequent calls for files whose stat info
  * has drifted.
  *
+ * @param {boolean} [args.skipUnchanged = false] - leave out unmodified files (`[1, 1, 1]`). With `ref2`, this also skips
+ * folders that are the same in both commits, without reading them.
+ *
  * @returns {Promise<Array<StatusRow>>} Resolves with a status matrix, described below.
  * @see StatusRow
  */
-export declare function statusMatrix({ fs: fileSystem, dir, gitdir, ref1, ref2, filepaths, filter, cache, ignored: shouldIgnore, refresh, }: {
+export declare function statusMatrix({ fs: fileSystem, dir, gitdir, ref1, ref2, filepaths, filter, cache, ignored: shouldIgnore, refresh, skipUnchanged, }: {
     fs?: FsClient;
     dir: string;
     gitdir?: string;
@@ -158,4 +161,5 @@ export declare function statusMatrix({ fs: fileSystem, dir, gitdir, ref1, ref2, 
     cache?: object;
     ignored?: boolean;
     refresh?: boolean;
+    skipUnchanged?: boolean;
 }): Promise<StatusRow[]>;

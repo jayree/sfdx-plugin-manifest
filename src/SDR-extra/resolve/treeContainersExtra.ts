@@ -30,36 +30,27 @@ export class VirtualTreeContainerExtra extends VirtualTreeContainer {
    */
   public static fromFilePathsWithBlobs(paths: string[], fileBufferByPath: Map<string, Buffer>): VirtualTreeContainer {
     const childrenByDir = new Map<string, Set<string>>();
-    for (const filename of paths) {
-      if (!isString(filename)) {
-        continue;
+    const addToParent = (fullPath: string): void => {
+      const index = fullPath.lastIndexOf(sep);
+      if (index === -1) return;
+      // The parent of '/home' is ''
+      const dirPath = fullPath.slice(0, index);
+      let children = childrenByDir.get(dirPath);
+      if (!children) {
+        children = new Set<string>();
+        childrenByDir.set(dirPath, children);
+        // Only for a new directory, because most files are in one that is already known
+        addToParent(dirPath);
       }
-      const splits = filename.split(sep);
-      for (let i = 0; i < splits.length - 1; i++) {
-        // slice+join preserves the leading separator for absolute paths
-        // e.g. ['', 'home'].join('/') === '/home'
-        const dirPath = splits.slice(0, i + 1).join(sep);
-        let childSet = childrenByDir.get(dirPath);
-        if (!childSet) {
-          childSet = new Set<string>();
-          childrenByDir.set(dirPath, childSet);
-        }
-        childSet.add(splits[i + 1]);
-      }
-    }
+      children.add(fullPath.slice(index + 1));
+    };
+    paths.filter(isString).forEach(addToParent);
 
-    const virtualFs: VirtualDirectory[] = Array.from(childrenByDir.entries()).map(([dirPath, set]) => ({
+    const virtualFs: VirtualDirectory[] = Array.from(childrenByDir, ([dirPath, children]) => ({
       dirPath,
-      children: Array.from(set).map((childName): VirtualFile | string => {
-        const fullPath = [dirPath, childName].filter(Boolean).join(sep);
-        const buffer = fileBufferByPath.get(fullPath);
-
-        return buffer
-          ? {
-              name: childName,
-              data: buffer,
-            }
-          : childName;
+      children: Array.from(children, (name): VirtualFile | string => {
+        const data = fileBufferByPath.get(`${dirPath}${sep}${name}`);
+        return data ? { name, data } : name;
       }),
     }));
 

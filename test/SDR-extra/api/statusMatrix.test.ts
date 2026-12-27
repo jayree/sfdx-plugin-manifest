@@ -84,6 +84,52 @@ describe('statusMatrix', () => {
     assert.deepEqual(rows, [['tracked.txt', 1, 2, 2]]);
   });
 
+  it('leaves out unchanged files and folders on request', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'sfdx-plugin-manifest-status-matrix-'));
+    await git.init({ fs, dir });
+    const write = async (filepath: string, content: string): Promise<void> => {
+      await fs.mkdir(join(dir, filepath, '..'), { recursive: true });
+      await fs.writeFile(join(dir, filepath), content);
+      await git.add({ fs, dir, filepath });
+    };
+    const commit = (message: string): Promise<string> =>
+      git.commit({ fs, dir, author: { name: 'Unit Test', email: 'unit@example.com' }, message });
+    await write('app/same/nested/a.txt', 'a');
+    await write('app/mixed/b.txt', 'b');
+    await write('app/mixed/c.txt', 'c');
+    await write('app/removed/d.txt', 'd');
+    const ref1 = await commit('first');
+    await write('app/mixed/c.txt', 'changed');
+    await write('app/new/e.txt', 'e');
+    await git.remove({ fs, dir, filepath: 'app/removed/d.txt' });
+    await fs.rm(join(dir, 'app', 'removed'), { recursive: true });
+    const ref2 = await commit('second');
+    const changes = [
+      ['app/mixed/c.txt', 1, 2, 2],
+      ['app/new/e.txt', 0, 2, 2],
+      ['app/removed/d.txt', 1, 0, 0],
+    ];
+
+    const all = await statusMatrix({ dir, ref1, ref2 });
+    assert.deepEqual(all, [['app/mixed/b.txt', 1, 1, 1], ...changes, ['app/same/nested/a.txt', 1, 1, 1]]);
+
+    // The folder that is the same in both commits is not even visited.
+    const visited: string[] = [];
+    const filter = (filepath: string): boolean => {
+      visited.push(filepath);
+      return true;
+    };
+    assert.deepEqual(await statusMatrix({ dir, ref1, ref2, filter, skipUnchanged: true }), changes);
+    assert.equal(visited.includes('app/mixed'), true);
+    assert.equal(visited.includes('app/same'), false);
+
+    assert.deepEqual(await statusMatrix({ dir, ref1: ref2, ref2, skipUnchanged: true }), []);
+    await fs.writeFile(join(dir, 'app', 'same', 'nested', 'a.txt'), 'changed in the working tree');
+    assert.deepEqual(await statusMatrix({ dir, ref1: ref2, skipUnchanged: true }), [
+      ['app/same/nested/a.txt', 1, 2, 1],
+    ]);
+  });
+
   it('reports normalized and intentionally staged CRLF files as unchanged', async () => {
     const dir = await mkdtemp(join(tmpdir(), 'sfdx-plugin-manifest-status-matrix-'));
     const normalized = 'normalized.txt';

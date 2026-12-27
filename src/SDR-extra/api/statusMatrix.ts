@@ -168,6 +168,9 @@ import { worthWalking } from '../utils/worthWalking.js';
  * of recomputing the SHA1 on subsequent calls for files whose stat info
  * has drifted.
  *
+ * @param {boolean} [args.skipUnchanged = false] - leave out unmodified files (`[1, 1, 1]`). With `ref2`, this also skips
+ * folders that are the same in both commits, without reading them.
+ *
  * @returns {Promise<Array<StatusRow>>} Resolves with a status matrix, described below.
  * @see StatusRow
  */
@@ -183,6 +186,7 @@ export async function statusMatrix({
   cache = {},
   ignored: shouldIgnore = false,
   refresh = true,
+  skipUnchanged = false,
 }: {
   fs?: FsClient;
   dir: string;
@@ -194,9 +198,9 @@ export async function statusMatrix({
   cache?: object;
   ignored?: boolean;
   refresh?: boolean;
+  skipUnchanged?: boolean;
 }): Promise<StatusRow[]> {
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-  return _walk({
+  const rows = (await _walk({
     fs: fileSystem,
     cache,
     dir,
@@ -223,6 +227,16 @@ export async function statusMatrix({
       }
       // match against base paths
       if (!filepaths.some((base) => worthWalking(filepath, base))) {
+        return null;
+      }
+      // The oid of a folder covers everything in it. The working tree and the index have none for folders.
+      if (
+        skipUnchanged &&
+        ref2 &&
+        (await head?.type()) === 'tree' &&
+        (await workdir?.type()) === 'tree' &&
+        (await head?.oid()) === (await workdir?.oid())
+      ) {
         return null;
       }
       // Late filter against file names
@@ -259,7 +273,10 @@ export async function statusMatrix({
       const entry = [undefined, headOid, workdirOid, stageOid];
       const result = entry.map((value) => entry.indexOf(value));
       result.shift(); // remove leading undefined entry
+      if (skipUnchanged && result.every((value) => value === 1)) return;
       return [filepath, ...result];
     },
-  });
+  })) as StatusRow[] | undefined;
+  // Nothing is left if the root is already the same.
+  return rows ?? [];
 }
