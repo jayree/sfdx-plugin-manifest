@@ -1443,14 +1443,14 @@
   resolved "https://registry.yarnpkg.com/@istanbuljs/schema/-/schema-0.1.6.tgz#8dc9afa2ac1506cb1a58f89940f1c124446c8df3"
   integrity sha512-+Sg6GCR/wy1oSmQDFq4LQDAhm3ETKnorxN+y5nbLULOR3P0c14f2Wurzj3/xqPXtasLFfHd5iRFQ7AJt4KH2cw==
 
-"@jayree/changelog@^1.2.48":
-  version "1.2.48"
-  resolved "https://registry.yarnpkg.com/@jayree/changelog/-/changelog-1.2.48.tgz#4f5e0d02291de7c4f848fb19720a817620edbaa2"
-  integrity sha512-8Gzh3DeNK4Q4O/If9j5iAObQUB8mpUGQ+k4WoKp1oMoOt/Kf8ZBJFK25TqkP2UET8cZpxsXqR+g6bs9u2lgHmw==
+"@jayree/changelog@^1.2.53":
+  version "1.2.53"
+  resolved "https://registry.yarnpkg.com/@jayree/changelog/-/changelog-1.2.53.tgz#c5536db1720b176fe56593244abaad56fe56ab6e"
+  integrity sha512-ief9rYwSqUnJ4FLtLp7hyxQbR7dzGaPT5FuBz5u+9QXh4D0glbt2pu4y8+EEuaFkqTN+o45eE0n8Vssmz3Lsvw==
   dependencies:
     debug "^4.4.1"
     fs-extra "^11.4.1"
-    marked "^18.2.1"
+    marked "^18.4.4"
     marked-terminal "^8.0.0"
     semver "^7.8.6"
     semver-compare "^1.0.0"
@@ -6597,10 +6597,10 @@ marked@^13.0.0:
   resolved "https://registry.yarnpkg.com/marked/-/marked-13.0.3.tgz#5c5b4a5d0198060c7c9bc6ef9420a7fed30f822d"
   integrity sha512-rqRix3/TWzE9rIoFGIn8JmsVfhiuC8VIQ8IdX5TfzmeBucdY05/0UlzKaw0eVtpcN/OdVFpBk7CjKGo9iHJ/zA==
 
-marked@^18.2.1:
-  version "18.3.0"
-  resolved "https://registry.yarnpkg.com/marked/-/marked-18.3.0.tgz#6d5806657a56567edc9e25beb436b9053b1738ea"
-  integrity sha512-ed8zmPXlBb3UfGXN5iHMQyMhFpdqLgoV5umUXx/Q1R+FW3q8VpqpyoKUwlENL9appo2UMvNLURDVaT3AMOryGA==
+marked@^18.4.4:
+  version "18.4.4"
+  resolved "https://registry.yarnpkg.com/marked/-/marked-18.4.4.tgz#97a2d6697c78b0ce518b27dcbe464f9ca2fb4008"
+  integrity sha512-ckL5Z3LCJOwBqkBvc8CyXeLTQEuudO3UPs7aqAt//ffRQX8vsX/T5aIHmyl4ppMXUwQbZCRzGCQVtlYRgPbGkA==
 
 math-intrinsics@^1.1.0:
   version "1.1.0"
