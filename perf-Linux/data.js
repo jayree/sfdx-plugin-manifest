@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798446846629,
+  "lastUpdate": 1798447399920,
   "repoUrl": "https://github.com/jayree/sfdx-plugin-manifest",
   "entries": {
     "Benchmark": [
@@ -78270,6 +78270,50 @@ window.BENCHMARK_DATA = {
           {
             "name": "eda-GitRepo-linux",
             "value": 123,
+            "unit": "ms"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "49699333+dependabot[bot]@users.noreply.github.com",
+            "name": "dependabot[bot]",
+            "username": "dependabot[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "2ab503258bbce8a9f6beb93dd146802394ddbb8d",
+          "message": "chore(deps-dev): bump oclif from 6.0.20 to 6.0.22\n\nBumps [oclif](https://github.com/oclif/oclif) from 6.0.20 to 6.0.22.\n- [Release notes](https://github.com/oclif/oclif/releases)\n- [Changelog](https://github.com/oclif/oclif/blob/main/CHANGELOG.md)\n- [Commits](https://github.com/oclif/oclif/compare/6.0.20...6.0.22)\n\n---\nupdated-dependencies:\n- dependency-name: oclif\n  dependency-version: 6.0.22\n  dependency-type: direct:development\n  update-type: version-update:semver-patch\n...\n\nSigned-off-by: dependabot[bot] <support@github.com>",
+          "timestamp": "2026-12-28T08:37:21Z",
+          "tree_id": "b43c5ac25b026bbae79c3d21ea4abad63ff038f4",
+          "url": "https://github.com/jayree/sfdx-plugin-manifest/commit/2ab503258bbce8a9f6beb93dd146802394ddbb8d"
+        },
+        "date": 1798447391060,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "eda-ComponentSetExtra-linux",
+            "value": 899,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-GitDiffResolver-linux",
+            "value": 428,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-VirtualTreeContainerExtra-linux",
+            "value": 25,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-GitRepo-linux",
+            "value": 80,
             "unit": "ms"
           }
         ]
