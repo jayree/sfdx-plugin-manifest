@@ -1,3 +1,12 @@
+## [6.7.0](https://github.com/jayree/sfdx-plugin-manifest/compare/6.6.14...6.7.0) (2026-12-28)
+
+
+### Bug Fixes
+
+* **deps:** bump @salesforce/source-deploy-retrieve ([#2650](https://github.com/jayree/sfdx-plugin-manifest/issues/2650)) ([424d5e3](https://github.com/jayree/sfdx-plugin-manifest/commit/424d5e309af7bbb539449b3077a5959e058057f8))
+  * add WaveDataCloudFieldXmd to metadata registry ([#1898](https://github.com/forcedotcom/source-deploy-retrieve/issues/1898)) ([f4de79d](https://github.com/forcedotcom/source-deploy-retrieve/commit/f4de79d248fd8ae237f497951609d9fc55087583))
+  * add SchedulingPolicy to metadata registry ([#1899](https://github.com/forcedotcom/source-deploy-retrieve/issues/1899)) ([38443cd](https://github.com/forcedotcom/source-deploy-retrieve/commit/38443cd659512bc69228befb667194b74607c30a))
+
 ## [6.6.14](https://github.com/jayree/sfdx-plugin-manifest/compare/6.6.13...6.6.14) (2026-12-28)
 
 
