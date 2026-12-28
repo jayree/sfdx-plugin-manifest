@@ -2010,10 +2010,10 @@
     wrap-ansi "^7.0.0"
     wsl-utils "^0.4.0"
 
-"@oclif/plugin-command-snapshot@^6.0.18":
-  version "6.0.18"
-  resolved "https://registry.yarnpkg.com/@oclif/plugin-command-snapshot/-/plugin-command-snapshot-6.0.18.tgz#de48c555705ec06d0dfdf8ee91b9bbc9fb87f5c5"
-  integrity sha512-Dqs9q991fYHEsV4FCObKbRYSMSo8XIi9fMrIqpkUeXVtlC+zejC/Wd1gzfQ3ctpgPAPnUDu9jDeCOw89Un42aw==
+"@oclif/plugin-command-snapshot@^6.0.19":
+  version "6.0.19"
+  resolved "https://registry.yarnpkg.com/@oclif/plugin-command-snapshot/-/plugin-command-snapshot-6.0.19.tgz#2c221c46acd7747b57c8ac4fa99aa403ed35ae6c"
+  integrity sha512-pLLjYcKXdBBZrIIsmqi1Ob0LFZH5boYkWvtwXztXh/ZXqMb6merYYZHnIH3YzJSIeMe0V9hhU3HzNHciHNGkYA==
   dependencies:
     "@oclif/core" "^5.1.18"
     ansis "^3.17.0"
