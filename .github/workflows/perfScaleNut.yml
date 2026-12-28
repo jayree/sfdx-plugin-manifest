@@ -5,9 +5,12 @@ on:
     branches-ignore: [main]
   workflow_dispatch:
 
-# linux will finish 10 min ahead of windows, but prevent other branches/commits from hitting simultaneously
-# since we're pushing git commits and there would be conflicts
-concurrency: perf-scale-nuts
+# One group per branch: a group for the whole repository would cancel the waiting runs of other branches,
+# and their pull requests could not be merged because these checks are required.
+# Simultaneous pushes to gh-pages are retried by github-action-benchmark.
+concurrency:
+  group: perf-scale-nuts-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   perf-scale-nuts:
