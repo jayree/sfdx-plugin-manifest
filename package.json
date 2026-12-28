@@ -44,7 +44,7 @@
     "eslint-plugin-sf-plugin": "^3.0.10",
     "husky": "^9.1.7",
     "mocha": "^12.0.3",
-    "oclif": "^6.0.20",
+    "oclif": "^6.0.22",
     "patch-package": "^8.0.1",
     "prettier": "^3.10.3",
     "pretty-quick": "^4.2.2",
