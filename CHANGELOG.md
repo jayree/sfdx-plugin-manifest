@@ -1,3 +1,12 @@
+## [6.6.13](https://github.com/jayree/sfdx-plugin-manifest/compare/6.6.12...6.6.13) (2026-12-28)
+
+
+### Bug Fixes
+
+* **deps:** bump @oclif/core from 5.1.18 to 5.1.20 ([#2648](https://github.com/jayree/sfdx-plugin-manifest/issues/2648)) ([31df8fa](https://github.com/jayree/sfdx-plugin-manifest/commit/31df8fa653e9fb881fc22174e1db7addc9303ac2))
+  * **deps:** bump postcss-selector-parser from 7.1.6 to 7.2.1 ([702e8a2](https://github.com/oclif/core/commit/702e8a262a5db58ff25196bf5b0a199dd25c24ba))
+  * **deps:** bump semver from 7.8.5 to 7.8.6 ([39111a8](https://github.com/oclif/core/commit/39111a81aee54384b09f4d00aad7145c4e6c4eed))
+
 ## [6.6.12](https://github.com/jayree/sfdx-plugin-manifest/compare/6.6.11...6.6.12) (2026-12-28)
 
 
