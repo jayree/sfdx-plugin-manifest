@@ -1,3 +1,15 @@
+## [6.6.11](https://github.com/jayree/sfdx-plugin-manifest/compare/6.6.10...6.6.11) (2026-12-28)
+
+
+### Bug Fixes
+
+* **deps:** bump @jayree/changelog from 1.2.48 to 1.2.53 ([#2655](https://github.com/jayree/sfdx-plugin-manifest/issues/2655)) ([7a82011](https://github.com/jayree/sfdx-plugin-manifest/commit/7a82011d6366ea3809db0da91fa8845e37b55c8e))
+  * **deps:** bump cross-spawn from 7.0.6 to 7.1.2 ([#1220](https://github.com/jayree/changelog/issues/1220)) ([ecec44e](https://github.com/jayree/changelog/commit/ecec44ef1fce825787d55736b94b01591040d3ae))
+  * **deps:** bump websocket-driver from 0.7.5 to 0.8.3 ([#1221](https://github.com/jayree/changelog/issues/1221)) ([f070960](https://github.com/jayree/changelog/commit/f0709606c8e1ce06a2f5879567786855da3235e2))
+  * **deps:** bump es-toolkit from 1.46.1 to 1.54.0 ([#1237](https://github.com/jayree/changelog/issues/1237)) ([95b31a8](https://github.com/jayree/changelog/commit/95b31a8789afe78fb60988ef1148bec76724d22b))
+  * **deps:** bump marked from 18.2.1 to 18.4.1 ([#1239](https://github.com/jayree/changelog/issues/1239)) ([1cfda69](https://github.com/jayree/changelog/commit/1cfda694f9430e9d5b6bb39fd0e0da6c9a46e526))
+  * **deps:** bump marked from 18.4.1 to 18.4.4 ([#1243](https://github.com/jayree/changelog/issues/1243)) ([3358e54](https://github.com/jayree/changelog/commit/3358e5489859b8fd2cf4277fea0760f69fc1ff59))
+
 ## [6.6.10](https://github.com/jayree/sfdx-plugin-manifest/compare/6.6.9...6.6.10) (2026-12-27)
 
 
