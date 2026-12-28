@@ -1,3 +1,11 @@
+## [6.6.12](https://github.com/jayree/sfdx-plugin-manifest/compare/6.6.11...6.6.12) (2026-12-28)
+
+
+### Bug Fixes
+
+* **deps:** bump isomorphic-git from 1.45.16 to 1.46.0 ([#2649](https://github.com/jayree/sfdx-plugin-manifest/issues/2649)) ([88f897b](https://github.com/jayree/sfdx-plugin-manifest/commit/88f897be7456c02dd5cfe9af66e2bdfce88797d1))
+  * Added 'blame' command ([#2583](https://github.com/isomorphic-git/isomorphic-git/issues/2583)) ([8e0e5e8](https://github.com/isomorphic-git/isomorphic-git/commit/8e0e5e8cc5c059a10d035795c27bc817e9d68798))
+
 ## [6.6.11](https://github.com/jayree/sfdx-plugin-manifest/compare/6.6.10...6.6.11) (2026-12-28)
 
 
