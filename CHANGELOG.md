@@ -1,3 +1,11 @@
+## [6.6.14](https://github.com/jayree/sfdx-plugin-manifest/compare/6.6.13...6.6.14) (2026-12-28)
+
+
+### Bug Fixes
+
+* **deps:** bump @jayree/changelog from 1.2.53 to 1.2.54 ([#2657](https://github.com/jayree/sfdx-plugin-manifest/issues/2657)) ([7886bce](https://github.com/jayree/sfdx-plugin-manifest/commit/7886bce01c063d82e4027329b8c4424af3a8a859))
+  * **deps:** bump marked-terminal from 8.0.0 to 8.0.4 ([#1246](https://github.com/jayree/changelog/issues/1246)) ([8ff9bc4](https://github.com/jayree/changelog/commit/8ff9bc4312a40389615d055236c17350dd26fb38))
+
 ## [6.6.13](https://github.com/jayree/sfdx-plugin-manifest/compare/6.6.12...6.6.13) (2026-12-28)
 
 
