@@ -7037,10 +7037,10 @@ object-keys@^1.1.1:
   resolved "https://registry.yarnpkg.com/object-keys/-/object-keys-1.1.1.tgz#1c47f272df277f3b1daf061677d9c82e2322c60e"
   integrity sha512-NuAESUOUMrlIXOfHKzD6bpPu3tYt3xvjNdRIQ+FeT0lNb4K8WR70CaDxhuNguS2XG+GjkyMwOzsN5ZktImfhLA==
 
-oclif@^6.0.20:
-  version "6.0.20"
-  resolved "https://registry.yarnpkg.com/oclif/-/oclif-6.0.20.tgz#22311c22b5c6164c602966bb9d386db9bc03f6cc"
-  integrity sha512-T+LeoqAkydLR0P2GkBede7FIPvv7/ZkCtGpVX2gM+yNQh2xHUqm1cHhNiGyGzkVBO3a8vRgSY6DUqcGJdvPKbQ==
+oclif@^6.0.22:
+  version "6.0.22"
+  resolved "https://registry.yarnpkg.com/oclif/-/oclif-6.0.22.tgz#bae1f7ffabe6122d8e2a3f05496f8c863f952da0"
+  integrity sha512-ubiUKNVtjI3YbA/YbApALN3o4QGRIqVvnqI0L0qG+MCdH5W+QgEg+cASjdCW0tVReV3H2Kx6vckFWMYww60MVw==
   dependencies:
     "@aws-sdk/client-cloudfront" "^3.1155.0"
     "@aws-sdk/client-s3" "^3.1154.0"
@@ -7062,7 +7062,7 @@ oclif@^6.0.20:
     github-slugger "^2"
     got "^13"
     normalize-package-data "^6"
-    semver "^7.8.5"
+    semver "^7.8.6"
     tiny-jsonc "^1.0.2"
     validate-npm-package-name "^5.0.1"
 
