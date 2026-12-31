@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798457626473,
+  "lastUpdate": 1798741096469,
   "repoUrl": "https://github.com/jayree/sfdx-plugin-manifest",
   "entries": {
     "Benchmark": [
@@ -78930,6 +78930,50 @@ window.BENCHMARK_DATA = {
           {
             "name": "eda-GitRepo-linux",
             "value": 114,
+            "unit": "ms"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "49699333+dependabot[bot]@users.noreply.github.com",
+            "name": "dependabot[bot]",
+            "username": "dependabot[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "e533a222064a23489223034af4d4c91b58ca33b5",
+          "message": "fix(deps): bump @isaacs/nonrecursive-glob-match from 1.1.0 to 1.1.14\n\nBumps [@isaacs/nonrecursive-glob-match](https://github.com/isaacs/nonrecursive-glob-match) from 1.1.0 to 1.1.14.\n- [Release notes](https://github.com/isaacs/nonrecursive-glob-match/releases)\n- [Commits](https://github.com/isaacs/nonrecursive-glob-match/compare/v1.1.0...v1.1.14)\n\n---\nupdated-dependencies:\n- dependency-name: \"@isaacs/nonrecursive-glob-match\"\n  dependency-version: 1.1.14\n  dependency-type: indirect\n...\n\nSigned-off-by: dependabot[bot] <support@github.com>",
+          "timestamp": "2026-12-31T18:13:52Z",
+          "tree_id": "a5cfe6581255d2248cd0871022e56e77a2dad899",
+          "url": "https://github.com/jayree/sfdx-plugin-manifest/commit/e533a222064a23489223034af4d4c91b58ca33b5"
+        },
+        "date": 1798741085619,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "eda-ComponentSetExtra-linux",
+            "value": 1222,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-GitDiffResolver-linux",
+            "value": 594,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-VirtualTreeContainerExtra-linux",
+            "value": 34,
+            "unit": "ms"
+          },
+          {
+            "name": "eda-GitRepo-linux",
+            "value": 109,
             "unit": "ms"
           }
         ]
