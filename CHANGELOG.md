@@ -1,3 +1,26 @@
+## [6.7.1](https://github.com/jayree/sfdx-plugin-manifest/compare/6.7.0...6.7.1) (2026-12-31)
+
+
+### Bug Fixes
+
+* **deps:** bump @isaacs/nonrecursive-glob-match from 1.1.0 to 1.1.14 ([#2658](https://github.com/jayree/sfdx-plugin-manifest/issues/2658)) ([43f5075](https://github.com/jayree/sfdx-plugin-manifest/commit/43f5075ce604bd5e723e9947989cd385c9a58652))
+  *   Update ubqtest to 2.0.0 (45728d0)
+  *   ci: update actions in the CI workflow to v7 (8c1fe34)
+  *   Match other alternatives when a class cannot match (9fa51dc)
+  *   update deps (315cd32)
+  *   Test the negation run limit by the error, not the time (2dd74e9)
+  *   Clear the DFA cache when a known state gets a new char (f05f1a6)
+  *   build docs with `@​isaacs/typedoc` (706318f)
+  *   update all deps (fbaf095)
+  *   add the module-sync export (23f5f2a)
+  *   bundle with tshy (aca29d6)
+  *   build with typescript 7 (1a97e49)
+  *   sourcemaps plugin (9248998)
+  *   Add oxlint and oxfmt devDeps (4b715ed)
+  *   npm pkg fix (58caee7)
+  *   limit the work of one test() call (bcaf577)
+  *   add repo for oidc (e3efc77)
+
 ## [6.7.0](https://github.com/jayree/sfdx-plugin-manifest/compare/6.6.14...6.7.0) (2026-12-28)
 
 
