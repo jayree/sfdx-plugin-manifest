@@ -1,3 +1,11 @@
+## [6.7.3](https://github.com/jayree/sfdx-plugin-manifest/compare/6.7.2...6.7.3) (2026-12-31)
+
+
+### Bug Fixes
+
+* **deps:** bump js-yaml from 3.15.2 to 3.15.3 ([#2660](https://github.com/jayree/sfdx-plugin-manifest/issues/2660)) ([6cb06d2](https://github.com/jayree/sfdx-plugin-manifest/commit/6cb06d21bfbadb5907b1079f3a7f72f4a9626e1a))
+  *   Limit string length when converting array keys to strings to prevent potential DoS.
+
 ## [6.7.2](https://github.com/jayree/sfdx-plugin-manifest/compare/6.7.1...6.7.2) (2026-12-31)
 
 
