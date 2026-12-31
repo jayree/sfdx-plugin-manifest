@@ -1,3 +1,18 @@
+## [6.7.2](https://github.com/jayree/sfdx-plugin-manifest/compare/6.7.1...6.7.2) (2026-12-31)
+
+
+### Bug Fixes
+
+* **deps:** bump ws from 8.23.2 to 8.23.4 ([#2659](https://github.com/jayree/sfdx-plugin-manifest/issues/2659)) ([1fa63c9](https://github.com/jayree/sfdx-plugin-manifest/commit/1fa63c941056b8bbbd2d49d72c3a792b3e663d97))
+  *   Fixed a remote DoS vulnerability caused by decompression not being aborted when the payload limit was exceeded (0eecddb9). See [GHSA-8862-65x6-997w](https://github.com/websockets/ws/security/advisories/GHSA-8862-65x6-997w) for the details.
+  *   Fixed a remote DoS vulnerability caused by quadratic time processing of many small buffered chunks (568e954c). See [GHSA-25qv-j4h4-x525](https://github.com/websockets/ws/security/advisories/GHSA-25qv-j4h4-x525) for the details.
+  *   The `Allow` header in now sent with the 405 response ([#2370](https://redirect.github.com/websockets/ws/issues/2370)).
+  *   Invalid extension negotiation responses are no longer accepted (56d7ea9b).
+  *   The opening handshake is now aborted if an intermediate response is received (32a3f0f8).
+  *   The opening handshake is now aborted if more than one extension negotiation response is received (068aea44).
+  *   Context takeover is now properly disabled if the `client_no_context_takeover` parameter is sent in the extension negotiation offer but not echoed back (f0c7ba61).
+  *   The `Upgrade` header is now sent with the 426 response ([#2374](https://redirect.github.com/websockets/ws/issues/2374)).
+
 ## [6.7.1](https://github.com/jayree/sfdx-plugin-manifest/compare/6.7.0...6.7.1) (2026-12-31)
 
 
